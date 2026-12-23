@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3b0a75">
+  <title>Quiz dos Malucos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+  <style>
+:root {
+  --fundo1: #3b0a75; --fundo2: #c2127d; --amarelo: #ffd60a; --texto: #fff;
+  --escuro: #25064d; --verde: #12a85b; --vermelho: #e5263f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body {
+  font-family: "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  color: var(--texto); min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  background: linear-gradient(150deg, var(--fundo1), var(--fundo2)) fixed #3b0a75;
+}
+#app {
+  position: relative; z-index: 1; max-width: 480px; margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.tela { display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.tela.ativa { display: flex; animation: entrar .35s ease both; }
+#tela-inicio, #tela-resultado, #tela-recordes { min-height: calc(100dvh - 40px); justify-content: center; }
+.mascote { font-size: 5rem; animation: balancar 2s ease-in-out infinite; }
+h1 { font-size: clamp(3rem, 16vw, 4.6rem); line-height: .95; color: var(--amarelo); text-shadow: 0 5px 0 var(--escuro); transform: rotate(-3deg); }
+h1 small { display: block; font-size: .45em; color: #fff; }
+h2 { font-size: 1.4rem; line-height: 1.3; }
+.sub { font-size: 1.1rem; line-height: 1.5; }
+
+.btn {
+  width: 100%; min-height: 54px; padding: 12px 18px; border: 0; border-radius: 18px;
+  font: inherit; font-weight: bold; font-size: 1.1rem; cursor: pointer;
+  color: var(--escuro); background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.3);
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.btn:focus-visible, input:focus-visible { outline: 4px solid #5ef2ff; outline-offset: 2px; }
+.btn.principal { background: var(--amarelo); }
+.btn.pequeno { width: auto; min-height: 44px; font-size: .95rem; background: rgba(255,255,255,.18); color: #fff; }
+
+.placar { display: flex; width: 100%; gap: 8px; align-items: center; justify-content: space-between; }
+.chip { flex: 1; padding: 10px 4px; border-radius: 14px; background: rgba(0,0,0,.28); font-variant-numeric: tabular-nums; }
+.btn.icone { width: 44px; min-height: 44px; padding: 0; flex: none; }
+.btn.icone.confirmar { width: auto; padding: 0 10px; background: var(--vermelho); color: #fff; font-size: .9rem; }
+.tempo { display: flex; align-items: center; gap: 10px; width: 100%; font-size: 1.3rem; }
+.tempo b { min-width: 2ch; }
+.trilho { flex: 1; height: 16px; border-radius: 9px; overflow: hidden; background: rgba(0,0,0,.3); }
+#barra { height: 100%; background: var(--amarelo); transform-origin: left; }
+.tempo.urgente #barra { background: #ff4d5e; }
+.tempo.urgente b { animation: pulsar .5s infinite; }
+
+.cartao { width: 100%; padding: 20px 16px; border-radius: 24px; background: #fff; color: var(--escuro); box-shadow: 0 10px 25px rgba(0,0,0,.3); }
+.emoji { font-size: 3rem; margin-bottom: 6px; }
+.alternativas { display: grid; gap: 12px; width: 100%; }
+.alternativa { display: flex; align-items: center; gap: 12px; text-align: left; animation: entrar .3s ease both; }
+.alternativa i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; color: #fff; background: #6d28d9; }
+.alternativa:nth-child(2) i { background: #c2127d; }
+.alternativa:nth-child(3) i { background: #0369a1; }
+.alternativa:nth-child(4) i { background: #b45309; }
+.alternativa:disabled { opacity: .55; cursor: default; }
+.alternativa.certa { opacity: 1; background: var(--verde); color: #fff; animation: pular .5s ease; }
+.alternativa.errada { opacity: 1; background: var(--vermelho); color: #fff; animation: tremer .5s ease; }
+
+.retorno { width: 100%; padding: 16px; border-radius: 20px; background: rgba(0,0,0,.35); animation: entrar .3s ease both; }
+.retorno strong { font-size: 1.3rem; color: var(--amarelo); }
+.retorno p { margin: 8px 0 14px; line-height: 1.45; }
+
+.flutuante { position: fixed; left: 50%; top: 40%; z-index: 4; pointer-events: none; font-size: 3rem; font-weight: bold; white-space: nowrap; color: var(--amarelo); text-shadow: 0 4px 0 var(--escuro); animation: subir 1s ease-out forwards; }
+body.flash-certo::after, body.flash-errado::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2; animation: sumir .6s forwards; }
+body.flash-certo::after { background: rgba(40,255,140,.35); }
+body.flash-errado::after { background: rgba(255,30,60,.4); }
+
+.total span { display: block; font-size: 4.5rem; font-weight: bold; color: var(--amarelo); line-height: 1; }
+#form-recorde { display: grid; gap: 10px; font-weight: bold; }
+input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14px; font: inherit; font-size: 1.1rem; text-align: center; color: var(--escuro); background: #fff; }
+#lista { width: 100%; list-style: none; display: grid; gap: 10px; }
+#lista li { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: rgba(0,0,0,.3); font-size: 1.1rem; }
+#lista li:first-child:not(.vazio) { background: var(--amarelo); color: var(--escuro); font-weight: bold; }
+#lista li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.bolhas span { position: fixed; bottom: -60px; font-size: 2rem; opacity: .25; pointer-events: none; animation: flutuar 14s linear infinite; }
+.bolhas span:nth-child(1) { left: 5%; }
+.bolhas span:nth-child(2) { left: 22%; animation-delay: 4s; }
+.bolhas span:nth-child(3) { left: 41%; animation-delay: 9s; }
+.bolhas span:nth-child(4) { left: 60%; animation-delay: 2s; }
+.bolhas span:nth-child(5) { left: 76%; animation-delay: 11s; }
+.bolhas span:nth-child(6) { left: 90%; animation-delay: 6s; }
+
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
+@keyframes balancar { 50% { transform: rotate(10deg) scale(1.08); } }
+@keyframes pulsar { 50% { transform: scale(1.35); color: var(--amarelo); } }
+@keyframes pular { 40% { transform: scale(1.06); } }
+@keyframes tremer { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+@keyframes subir { from { transform: translate(-50%, 0) scale(.5); } to { transform: translate(-50%, -130px) scale(1.2); opacity: 0; } }
+@keyframes sumir { to { opacity: 0; } }
+@keyframes flutuar { to { transform: translateY(-115vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; } body::after, .flutuante, .bolhas { display: none; } }
+</style>
+</head>
+<body>
+  <canvas id="confete" aria-hidden="true"></canvas>
+  <div class="bolhas" aria-hidden="true"><span>🤪</span><span>🧠</span><span>❓</span><span>🍌</span><span>🐙</span><span>⭐</span></div>
+
+  <main id="app">
+    <!-- Tela inicial -->
+    <section class="tela ativa" id="tela-inicio">
+      <div class="mascote">🤪</div>
+      <h1><small>QUIZ DOS</small>MALUCOS</h1>
+      <p class="sub">10 perguntas, 15 segundos cada.<br>Seu cérebro aguenta?</p>
+      <button class="btn principal" id="btn-comecar">▶ COMEÇAR</button>
+      <button class="btn" id="btn-recordes">🏆 Recordes</button>
+      <button class="btn pequeno" id="btn-som" aria-pressed="true">🔊 Som ligado</button>
+    </section>
+
+    <!-- Tela de jogo -->
+    <section class="tela" id="tela-jogo">
+      <header class="placar">
+        <button class="btn icone" id="btn-sair" aria-label="Sair da partida">✕</button>
+        <div class="chip">❓ <b id="numero">1/10</b></div>
+        <div class="chip">🔥 <b id="sequencia">0</b></div>
+        <div class="chip">⭐ <b id="pontos">0</b></div>
+      </header>
+      <div class="tempo">
+        <div class="trilho"><div id="barra"></div></div>
+        <b id="segundos">15</b>
+      </div>
+      <div class="cartao" id="cartao">
+        <div id="emoji" class="emoji"></div>
+        <h2 id="pergunta"></h2>
+      </div>
+      <div class="alternativas" id="alternativas"></div>
+      <div class="retorno" id="retorno" hidden aria-live="polite">
+        <strong id="retorno-titulo"></strong>
+        <p id="retorno-texto"></p>
+        <button class="btn principal" id="btn-proxima">Próxima ➜</button>
+      </div>
+    </section>
+
+    <!-- Tela de resultado -->
+    <section class="tela" id="tela-resultado">
+      <div class="mascote" id="res-emoji">🏆</div>
+      <h2 id="res-titulo"></h2>
+      <div class="total"><span id="res-pontos">0</span><small>pontos</small></div>
+      <p class="sub" id="res-detalhes"></p>
+      <form id="form-recorde" class="cartao" hidden>
+        <label for="nome">🎉 Você entrou nos recordes!</label>
+        <input id="nome" maxlength="14" placeholder="Seu apelido" autocomplete="off">
+        <button class="btn principal" type="submit">Salvar recorde</button>
+      </form>
+      <button class="btn principal" id="btn-novamente">🔁 Jogar novamente</button>
+      <button class="btn" id="btn-ver-recordes">🏆 Ver recordes</button>
+      <button class="btn pequeno" id="btn-inicio">🏠 Início</button>
+    </section>
+
+    <!-- Tela de recordes -->
+    <section class="tela" id="tela-recordes">
+      <div class="mascote">🏆</div>
+      <h2>Top 5 Malucos</h2>
+      <ol id="lista"></ol>
+      <button class="btn principal" id="btn-voltar">⬅ Voltar</button>
+      <button class="btn pequeno" id="btn-limpar">🗑 Apagar recordes</button>
+    </section>
+  </main>
+
+  <script>
+// Para criar perguntas: e = emoji, p = pergunta, a = 4 alternativas
+// (a PRIMEIRA é a certa; o jogo embaralha sozinho), x = explicação.
+const PERGUNTAS = [
+  { e: "🐙", p: "Quantos corações tem um polvo?", a: ["Três", "Um", "Oito", "Nenhum, vive de boletos"], x: "Dois mandam sangue para as brânquias e um para o resto do corpo." },
+  { e: "🍌", p: "Para a botânica, qual destes é uma baga?", a: ["Banana", "Morango", "Framboesa", "Coxinha"], x: "A banana é uma baga. O morango, apesar da fama, não é." },
+  { e: "🟫", p: "Qual animal faz cocô em forma de cubo?", a: ["Vombate", "Coala", "Capivara", "Pinguim engenheiro"], x: "O intestino do vombate molda cubinhos. Arquitetura pura!" },
+  { e: "👧", p: "O pai de Maria tem 5 filhas: Lalá, Lelé, Lili, Loló e...?", a: ["Maria", "Lulu", "Lolô Segunda", "A vizinha"], x: "Leia de novo: é o pai DE MARIA!" },
+  { e: "📅", p: "Quantos meses do ano têm 28 dias?", a: ["Todos os 12", "Só 1", "Só 2", "Depende do salário"], x: "Todo mês tem pelo menos 28 dias." },
+  { e: "🏃", p: "Numa corrida, você ultrapassa o 2º colocado. Em que posição fica?", a: ["2º", "1º", "3º", "No hospital, sem fôlego"], x: "Você tomou o lugar dele. O líder continua na frente." },
+  { e: "🐓", p: "Um galo bota um ovo no alto do telhado. Para que lado o ovo cai?", a: ["Galo não bota ovo", "Para a esquerda", "Para a direita", "Para cima, por rebeldia"], x: "Quem bota ovo é a galinha!" },
+  { e: "⚖️", p: "O que pesa mais: 1 kg de ferro ou 1 kg de algodão?", a: ["Pesam igual", "O ferro", "O algodão", "O que estiver com preguiça"], x: "1 kg é 1 kg. O algodão só ocupa mais espaço." },
+  { e: "🐻‍❄️", p: "Qual é a cor da pele do urso-polar?", a: ["Preta", "Branca", "Rosa", "Azul congelado"], x: "A pele é escura; os pelos translúcidos é que parecem brancos." },
+  { e: "🦒", p: "Quantas vértebras há no pescoço de uma girafa?", a: ["7, como nós", "27", "54", "Uma bem comprida"], x: "O mesmo número que o nosso, só que enormes." },
+  { e: "🦋", p: "Com que parte do corpo a borboleta sente o gosto?", a: ["Com os pés", "Com as asas", "Com os olhos", "Com o Wi-Fi"], x: "Ela pisa na folha e já sabe o sabor." },
+  { e: "🪐", p: "Em qual planeta um dia dura mais que um ano?", a: ["Vênus", "Marte", "Júpiter", "Segunda-feira"], x: "Vênus gira tão devagar que dá a volta no Sol antes de girar em si." },
+  { e: "🦐", p: "Onde fica o coração do camarão?", a: ["Na região da cabeça", "Na cauda", "Nas patas", "No prato de estrogonofe"], x: "Fica no cefalotórax, a parte que chamamos de cabeça." },
+  { e: "🪼", p: "Qual destes animais não tem cérebro?", a: ["Água-viva", "Lula", "Abelha", "Meu primo (tecnicamente)"], x: "A água-viva usa só uma rede de nervos." },
+  { e: "👁️", p: "Qual ave tem o olho maior que o próprio cérebro?", a: ["Avestruz", "Galinha", "Coruja-buraqueira", "Pombo de praça"], x: "Cada olho do avestruz tem uns 5 cm." },
+  { e: "🐊", p: "O que o crocodilo não consegue fazer?", a: ["Botar a língua para fora", "Nadar", "Abrir a boca", "Tomar sol"], x: "A língua dele é presa ao fundo da boca." },
+  { e: "🥜", p: "O amendoim é, botanicamente, um(a)...", a: ["Leguminosa", "Noz", "Raiz", "Feijão de festa junina"], x: "É parente do feijão e da ervilha." },
+  { e: "🗼", p: "O que acontece com a Torre Eiffel no calor?", a: ["Fica um pouco mais alta", "Encolhe pela metade", "Muda de cor", "Vai à praia"], x: "O metal dilata e ela pode crescer mais de 10 cm." },
+  { e: "🦈", p: "Quem surgiu primeiro na Terra?", a: ["Os tubarões", "As árvores", "Os dinossauros", "O grupo da família"], x: "Tubarões existem há mais de 400 milhões de anos." },
+  { e: "🐨", p: "Que animal tem impressões digitais muito parecidas com as humanas?", a: ["Coala", "Cavalo", "Golfinho", "Minhoca detetive"], x: "Até especialistas podem se confundir." },
+  { e: "🦦", p: "Por que as lontras-marinhas às vezes dormem de mãos dadas?", a: ["Para não se afastarem boiando", "Para jogar adoleta", "Para aquecer a água", "Para pescar em dupla"], x: "Assim a correnteza não leva ninguém." },
+  { e: "🍯", p: "Qual alimento, bem guardado, praticamente não estraga?", a: ["Mel", "Leite", "Abacate", "Marmita esquecida"], x: "Tem pouca água e é ácido: os micróbios sofrem." },
+  { e: "🦴", p: "Quantos ossos tem, em geral, um adulto?", a: ["206", "106", "406", "Depende da fofoca"], x: "Bebês nascem com mais, e vários se fundem." },
+  { e: "👑", p: "Cleópatra viveu mais perto no tempo de quê?", a: ["Da chegada à Lua", "Da construção da Grande Pirâmide", "Dos dinossauros", "Da invenção do fogo"], x: "A Grande Pirâmide já tinha uns 2.500 anos quando ela nasceu." }
+];
+</script>
+  <script>
+"use strict";
+const TOTAL = 10, TEMPO = 15000, CHAVE = "quizDosMalucos.recordes";
+const $ = (id) => document.getElementById(id);
+
+let jogo, relogio, avisoSair;
+let somLigado = true, audio;
+let memoria = []; // usada se o navegador bloquear o armazenamento
+
+// ---------- Utilidades ----------
+function embaralhar(lista) {
+  const c = [...lista];
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+function mostrar(nome) {
+  document.querySelectorAll(".tela").forEach((t) => t.classList.toggle("ativa", t.id === "tela-" + nome));
+  window.scrollTo(0, 0);
+}
+function tocar(notas) {
+  if (!somLigado) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    notas.forEach((freq, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) { /* sem som, o jogo continua */ }
+}
+
+// ---------- Recordes ----------
+function lerRecordes() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+    return Array.isArray(dados) ? dados : [];
+  } catch (e) { return memoria; }
+}
+function gravarRecordes(lista) {
+  memoria = lista;
+  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) {}
+}
+function desenharRecordes() {
+  const lista = lerRecordes(), ol = $("lista");
+  ol.textContent = "";
+  if (!lista.length) {
+    const li = document.createElement("li");
+    li.className = "vazio";
+    li.textContent = "Nenhum recorde ainda. Seja o primeiro maluco!";
+    ol.append(li);
+  }
+  lista.forEach((r, i) => {
+    const li = document.createElement("li");
+    const nome = document.createElement("span"), pontos = document.createElement("span");
+    nome.textContent = (["🥇", "🥈", "🥉"][i] || i + 1 + "º") + " " + r.nome;
+    pontos.textContent = r.pontos;
+    li.append(nome, pontos);
+    ol.append(li);
+  });
+  $("btn-limpar").hidden = !lista.length;
+  $("btn-limpar").textContent = "🗑 Apagar recordes";
+}
+
+// ---------- Partida ----------
+function comecar() {
+  clearInterval(relogio);
+  jogo = { perguntas: embaralhar(PERGUNTAS).slice(0, TOTAL), i: 0, pontos: 0, acertos: 0, sequencia: 0, melhor: 0, aberta: false };
+  tocar([440, 660, 880]);
+  mostrar("jogo");
+  novaPergunta();
+}
+function novaPergunta() {
+  const q = jogo.perguntas[jogo.i];
+  jogo.aberta = true;
+  $("numero").textContent = `${jogo.i + 1}/${TOTAL}`;
+  $("pontos").textContent = jogo.pontos;
+  $("sequencia").textContent = jogo.sequencia;
+  $("emoji").textContent = q.e;
+  $("pergunta").textContent = q.p;
+  $("retorno").hidden = true;
+
+  const caixa = $("alternativas");
+  caixa.textContent = "";
+  embaralhar(q.a).forEach((texto, n) => {
+    const b = document.createElement("button");
+    b.className = "btn alternativa";
+    b.style.animationDelay = n * 0.06 + "s";
+    b.dataset.certa = texto === q.a[0] ? "sim" : "nao";
+    const letra = document.createElement("i"), span = document.createElement("span");
+    letra.textContent = "ABCD"[n];
+    span.textContent = texto;
+    b.append(letra, span);
+    b.addEventListener("click", () => responder(b));
+    caixa.append(b);
+  });
+  window.scrollTo(0, 0);
+  iniciarRelogio();
+}
+function iniciarRelogio() {
+  clearInterval(relogio);
+  jogo.fim = Date.now() + TEMPO;
+  let ultimo = 0;
+  const atualizar = () => {
+    const resta = Math.max(0, jogo.fim - Date.now()), seg = Math.ceil(resta / 1000);
+    $("barra").style.transform = `scaleX(${resta / TEMPO})`;
+    $("segundos").textContent = seg;
+    document.querySelector(".tempo").classList.toggle("urgente", seg <= 5);
+    if (seg <= 5 && seg !== ultimo && seg > 0) tocar([520]);
+    ultimo = seg;
+    if (resta === 0) responder(null);
+  };
+  relogio = setInterval(atualizar, 100);
+  atualizar();
+}
+function responder(botao) {
+  if (!jogo.aberta) return;
+  jogo.aberta = false;
+  clearInterval(relogio);
+  const resta = Math.max(0, jogo.fim - Date.now());
+  const acertou = !!botao && botao.dataset.certa === "sim" && resta > 0;
+
+  document.querySelectorAll(".alternativa").forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.certa === "sim") b.classList.add("certa");
+  });
+
+  let titulo;
+  if (acertou) {
+    jogo.acertos++; jogo.sequencia++;
+    jogo.melhor = Math.max(jogo.melhor, jogo.sequencia);
+    // 100 base + até 100 pela rapidez + bônus de sequência
+    const ganho = 100 + Math.round((resta / TEMPO) * 100) + Math.min(jogo.sequencia - 1, 5) * 20;
+    jogo.pontos += ganho;
+    titulo = embaralhar(["🎉 Mandou bem!", "🤩 Gênio maluco!", "🚀 Acertou em cheio!"])[0];
+    flutuar("+" + ganho);
+    confete(70);
+    tocar([660, 880, 1100]);
+  } else {
+    jogo.sequencia = 0;
+    if (botao) botao.classList.add("errada");
+    titulo = botao && resta > 0 ? "🙈 Errou feio!" : "⏰ O tempo acabou!";
+    flutuar(botao ? "💥" : "😴");
+    tocar([220, 160]);
+  }
+  if (navigator.vibrate) navigator.vibrate(acertou ? 50 : [100, 60, 100]);
+  piscar(acertou ? "flash-certo" : "flash-errado");
+
+  $("pontos").textContent = jogo.pontos;
+  $("sequencia").textContent = jogo.sequencia;
+  $("retorno-titulo").textContent = titulo;
+  $("retorno-texto").textContent = jogo.perguntas[jogo.i].x;
+  $("btn-proxima").textContent = jogo.i === TOTAL - 1 ? "Ver resultado 🏁" : "Próxima ➜";
+  $("retorno").hidden = false;
+  $("retorno").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function proxima() {
+  if (jogo.aberta) return;
+  jogo.i++;
+  if (jogo.i < TOTAL) novaPergunta(); else terminar();
+}
+function terminar() {
+  const n = jogo.acertos;
+  const [emoji, titulo] = n === TOTAL ? ["👑", "REI DOS MALUCOS!"] : n >= 7 ? ["🏆", "Maluco brilhante!"]
+    : n >= 4 ? ["😜", "Maluco em treinamento"] : ["🥴", "O cérebro pediu férias"];
+  $("res-emoji").textContent = emoji;
+  $("res-titulo").textContent = titulo;
+  $("res-pontos").textContent = jogo.pontos;
+  $("res-detalhes").textContent = `Acertos: ${n} de ${TOTAL} · Melhor sequência: ${jogo.melhor}`;
+  const lista = lerRecordes();
+  $("form-recorde").hidden = !(jogo.pontos > 0 && (lista.length < 5 || jogo.pontos > lista[lista.length - 1].pontos));
+  jogo.salvo = false;
+  mostrar("resultado");
+  if (n >= 7) confete(200);
+}
+function salvar(evento) {
+  if (evento) evento.preventDefault();
+  if (!jogo || jogo.salvo || $("form-recorde").hidden) return;
+  jogo.salvo = true;
+  const nome = $("nome").value.trim() || "Maluco anônimo";
+  const lista = lerRecordes();
+  lista.push({ nome, pontos: jogo.pontos });
+  lista.sort((a, b) => b.pontos - a.pontos);
+  gravarRecordes(lista.slice(0, 5));
+  $("form-recorde").hidden = true;
+  desenharRecordes();
+  mostrar("recordes");
+}
+
+// ---------- Efeitos ----------
+function flutuar(texto) {
+  const el = document.createElement("div");
+  el.className = "flutuante";
+  el.textContent = texto;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1000);
+}
+function piscar(classe) {
+  document.body.classList.remove("flash-certo", "flash-errado");
+  void document.body.offsetWidth;
+  document.body.classList.add(classe);
+  setTimeout(() => document.body.classList.remove(classe), 600);
+}
+const tela = $("confete"), ctx = tela.getContext("2d");
+let pecas = [], animando = false;
+function confete(qtd) {
+  if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  tela.width = innerWidth; tela.height = innerHeight;
+  for (let i = 0; i < qtd; i++) {
+    pecas.push({ x: innerWidth / 2, y: innerHeight * 0.4, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 2,
+      s: 5 + Math.random() * 7, c: ["#ffd60a", "#5ef2ff", "#ff5ca8", "#5dff9b", "#ffffff"][i % 5] });
+  }
+  if (!animando) { animando = true; requestAnimationFrame(animar); }
+}
+function animar() {
+  ctx.clearRect(0, 0, tela.width, tela.height);
+  pecas = pecas.filter((p) => p.y < tela.height + 20);
+  pecas.forEach((p) => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.99;
+    ctx.fillStyle = p.c;
+    ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+  });
+  animando = pecas.length > 0;
+  if (animando) requestAnimationFrame(animar);
+}
+
+// ---------- Botões ----------
+function sair() {
+  const b = $("btn-sair");
+  if (!b.classList.contains("confirmar")) {
+    b.classList.add("confirmar");
+    b.textContent = "Sair?";
+    avisoSair = setTimeout(resetarSair, 2500);
+    return;
+  }
+  resetarSair();
+  clearInterval(relogio);
+  jogo.aberta = false;
+  mostrar("inicio");
+}
+function resetarSair() {
+  clearTimeout(avisoSair);
+  $("btn-sair").classList.remove("confirmar");
+  $("btn-sair").textContent = "✕";
+}
+const verRecordes = () => { desenharRecordes(); mostrar("recordes"); };
+// quem sai do resultado sem tocar em "Salvar" não perde o recorde
+const salvarSePendente = () => {
+  if (jogo && !jogo.salvo && !$("form-recorde").hidden) salvar();
+};
+
+$("btn-comecar").onclick = comecar;
+$("btn-recordes").onclick = verRecordes;
+$("btn-som").onclick = () => {
+  somLigado = !somLigado;
+  $("btn-som").textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
+  $("btn-som").setAttribute("aria-pressed", somLigado);
+  tocar([660]);
+};
+$("btn-proxima").onclick = proxima;
+$("btn-sair").onclick = sair;
+$("form-recorde").onsubmit = salvar;
+$("btn-novamente").onclick = () => { salvarSePendente(); comecar(); };
+$("btn-ver-recordes").onclick = () => { salvarSePendente(); verRecordes(); };
+$("btn-inicio").onclick = () => { salvarSePendente(); mostrar("inicio"); };
+$("btn-voltar").onclick = () => mostrar("inicio");
+$("btn-limpar").onclick = () => {
+  const b = $("btn-limpar");
+  if (b.textContent.includes("certeza")) { gravarRecordes([]); desenharRecordes(); }
+  else b.textContent = "⚠️ Tem certeza? Toque de novo";
+};
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
