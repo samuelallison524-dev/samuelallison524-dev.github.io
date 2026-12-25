@@ -102,6 +102,18 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
 @keyframes sumir { to { opacity: 0; } }
 @keyframes flutuar { to { transform: translateY(-115vh) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; } body::after, .flutuante, .bolhas { display: none; } }
+
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.grade.tres { grid-template-columns: repeat(3, 1fr); }
+.btn.opcao { font-size: 1rem; padding: 10px 4px; opacity: .75; }
+.btn.opcao[aria-pressed="true"] { opacity: 1; background: var(--amarelo); outline: 3px solid #fff; }
+.ajudas { display: flex; gap: 10px; justify-content: center; }
+.ajudas .btn:disabled { opacity: .35; cursor: default; }
+.alternativa.fora { visibility: hidden; }
+#medalhas { list-style: none; width: 100%; display: grid; gap: 8px; }
+#medalhas li { padding: 12px; border-radius: 16px; background: rgba(0,0,0,.3); text-align: left; }
+#medalhas li.nao { opacity: .5; }
+#novas-medalhas { font-weight: bold; color: var(--amarelo); }
 </style>
 </head>
 <body>
@@ -113,11 +125,51 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
     <section class="tela ativa" id="tela-inicio">
       <div class="mascote">🤪</div>
       <h1><small>QUIZ DOS</small>MALUCOS</h1>
-      <p class="sub">10 perguntas, 15 segundos cada.<br>Seu cérebro aguenta?</p>
+      <p class="sub">Perguntas, desafios e medalhas.<br>Seu cérebro aguenta?</p>
       <button class="btn principal" id="btn-comecar">▶ COMEÇAR</button>
-      <button class="btn" id="btn-recordes">🏆 Recordes</button>
+      <button class="btn" id="btn-recordes">🏆 Ranking</button>
+      <button class="btn" id="btn-conquistas">🎖️ Conquistas</button>
       <button class="btn pequeno" id="btn-musica">🎵 Música ligada</button>
       <button class="btn pequeno" id="btn-som" aria-pressed="true">🔊 Som ligado</button>
+    </section>
+
+    <section class="tela" id="tela-escolha">
+      <h2>Como vai ser?</h2>
+      <div class="grade tres" id="modos">
+        <button class="btn opcao" data-modo="normal">😜 Normal</button>
+        <button class="btn opcao" data-modo="crianca">🧒 Criança</button>
+        <button class="btn opcao" data-modo="desafio">⚔️ Desafio</button>
+      </div>
+      <p id="explica-modo"></p>
+      <div id="nomes" class="grade" hidden>
+        <input id="j1" maxlength="14" placeholder="Jogador 1" autocomplete="off">
+        <input id="j2" maxlength="14" placeholder="Jogador 2" autocomplete="off">
+      </div>
+      <h2>Categoria</h2>
+      <div class="grade" id="categorias">
+        <button class="btn opcao" data-cat="tudo">🎲 Tudo</button>
+        <button class="btn opcao" data-cat="animais">🐾 Animais</button>
+        <button class="btn opcao" data-cat="brasil">🇧🇷 Brasil</button>
+        <button class="btn opcao" data-cat="futebol">⚽ Futebol</button>
+        <button class="btn opcao" data-cat="charadas">🧩 Charadas</button>
+        <button class="btn opcao" data-cat="matematica">🔢 Matemática</button>
+      </div>
+      <button class="btn principal" id="btn-jogar">▶ JOGAR</button>
+      <button class="btn pequeno" id="btn-escolha-voltar">⬅ Voltar</button>
+    </section>
+
+    <section class="tela" id="tela-vez">
+      <div class="mascote">📱</div>
+      <h2 id="vez-titulo"></h2>
+      <p class="sub">Passe o celular e toque quando estiver pronto.</p>
+      <button class="btn principal" id="btn-pronto">Estou pronto!</button>
+      <button class="btn pequeno" id="btn-desistir">✕ Encerrar desafio</button>
+    </section>
+
+    <section class="tela" id="tela-conquistas">
+      <h2>🎖️ Conquistas</h2>
+      <ul id="medalhas"></ul>
+      <button class="btn principal" id="btn-conquistas-voltar">⬅ Voltar</button>
     </section>
 
     <!-- Tela de jogo -->
@@ -131,6 +183,11 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
       <div class="tempo">
         <div class="trilho"><div id="barra"></div></div>
         <b id="segundos">15</b>
+      </div>
+      <b id="quem" hidden></b>
+      <div class="ajudas">
+        <button class="btn pequeno" id="btn-metade">✂️ Eliminar duas</button>
+        <button class="btn pequeno" id="btn-pular">⏭️ Pular</button>
       </div>
       <div class="cartao" id="cartao">
         <div id="emoji" class="emoji"></div>
@@ -150,6 +207,7 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
       <h2 id="res-titulo"></h2>
       <div class="total"><span id="res-pontos">0</span><small>pontos</small></div>
       <p class="sub" id="res-detalhes"></p>
+      <p id="novas-medalhas" hidden></p>
       <form id="form-recorde" class="cartao" hidden>
         <label for="nome">🎉 Você entrou nos recordes!</label>
         <input id="nome" maxlength="14" placeholder="Apelido (não use nome real)" autocomplete="off">
@@ -164,6 +222,10 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
     <section class="tela" id="tela-recordes">
       <div class="mascote">🏆</div>
       <h2 id="titulo-recordes">Recordes</h2>
+      <div class="grade" id="abas">
+        <button class="btn opcao" data-aba="semana">📅 Semana</button>
+        <button class="btn opcao" data-aba="sempre">🌎 Sempre</button>
+      </div>
       <ol id="lista"></ol>
       <button class="btn principal" id="btn-voltar">⬅ Voltar</button>
       <button class="btn pequeno" id="btn-limpar">🗑 Apagar recordes</button>
@@ -171,127 +233,146 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
   </main>
 
   <script>
-// Para criar perguntas: e = emoji, p = pergunta, a = 4 alternativas
-// (a PRIMEIRA é a certa; o jogo embaralha sozinho), x = explicação.
+// c = categoria, f = fácil (entra no modo criança), a[0] = resposta certa
 const PERGUNTAS = [
-  { e: "🐙", p: "Quantos corações tem um polvo?", a: ["Três", "Um", "Oito", "Nenhum, vive de boletos"], x: "Dois mandam sangue para as brânquias e um para o resto do corpo." },
-  { e: "🍌", p: "Para a botânica, qual destes é uma baga?", a: ["Banana", "Morango", "Framboesa", "Coxinha"], x: "A banana é uma baga. O morango, apesar da fama, não é." },
-  { e: "🟫", p: "Qual animal faz cocô em forma de cubo?", a: ["Vombate", "Coala", "Capivara", "Pinguim engenheiro"], x: "O intestino do vombate molda cubinhos. Arquitetura pura!" },
-  { e: "👧", p: "O pai de Maria tem 5 filhas: Lalá, Lelé, Lili, Loló e...?", a: ["Maria", "Lulu", "Lolô Segunda", "A vizinha"], x: "Leia de novo: é o pai DE MARIA!" },
-  { e: "📅", p: "Quantos meses do ano têm 28 dias?", a: ["Todos os 12", "Só 1", "Só 2", "Depende do salário"], x: "Todo mês tem pelo menos 28 dias." },
-  { e: "🏃", p: "Numa corrida, você ultrapassa o 2º colocado. Em que posição fica?", a: ["2º", "1º", "3º", "No hospital, sem fôlego"], x: "Você tomou o lugar dele. O líder continua na frente." },
-  { e: "🐓", p: "Um galo bota um ovo no alto do telhado. Para que lado o ovo cai?", a: ["Galo não bota ovo", "Para a esquerda", "Para a direita", "Para cima, por rebeldia"], x: "Quem bota ovo é a galinha!" },
-  { e: "⚖️", p: "O que pesa mais: 1 kg de ferro ou 1 kg de algodão?", a: ["Pesam igual", "O ferro", "O algodão", "O que estiver com preguiça"], x: "1 kg é 1 kg. O algodão só ocupa mais espaço." },
-  { e: "🐻‍❄️", p: "Qual é a cor da pele do urso-polar?", a: ["Preta", "Branca", "Rosa", "Azul congelado"], x: "A pele é escura; os pelos translúcidos é que parecem brancos." },
-  { e: "🦒", p: "Quantas vértebras há no pescoço de uma girafa?", a: ["7, como nós", "27", "54", "Uma bem comprida"], x: "O mesmo número que o nosso, só que enormes." },
-  { e: "🦋", p: "Com que parte do corpo a borboleta sente o gosto?", a: ["Com os pés", "Com as asas", "Com os olhos", "Com o Wi-Fi"], x: "Ela pisa na folha e já sabe o sabor." },
-  { e: "🪐", p: "Em qual planeta um dia dura mais que um ano?", a: ["Vênus", "Marte", "Júpiter", "Segunda-feira"], x: "Vênus gira tão devagar que dá a volta no Sol antes de girar em si." },
-  { e: "🦐", p: "Onde fica o coração do camarão?", a: ["Na região da cabeça", "Na cauda", "Nas patas", "No prato de estrogonofe"], x: "Fica no cefalotórax, a parte que chamamos de cabeça." },
-  { e: "🪼", p: "Qual destes animais não tem cérebro?", a: ["Água-viva", "Lula", "Abelha", "Meu primo (tecnicamente)"], x: "A água-viva usa só uma rede de nervos." },
-  { e: "👁️", p: "Qual ave tem o olho maior que o próprio cérebro?", a: ["Avestruz", "Galinha", "Coruja-buraqueira", "Pombo de praça"], x: "Cada olho do avestruz tem uns 5 cm." },
-  { e: "🐊", p: "O que o crocodilo não consegue fazer?", a: ["Botar a língua para fora", "Nadar", "Abrir a boca", "Tomar sol"], x: "A língua dele é presa ao fundo da boca." },
-  { e: "🥜", p: "O amendoim é, botanicamente, um(a)...", a: ["Leguminosa", "Noz", "Raiz", "Feijão de festa junina"], x: "É parente do feijão e da ervilha." },
-  { e: "🗼", p: "O que acontece com a Torre Eiffel no calor?", a: ["Fica um pouco mais alta", "Encolhe pela metade", "Muda de cor", "Vai à praia"], x: "O metal dilata e ela pode crescer mais de 10 cm." },
-  { e: "🦈", p: "Quem surgiu primeiro na Terra?", a: ["Os tubarões", "As árvores", "Os dinossauros", "O grupo da família"], x: "Tubarões existem há mais de 400 milhões de anos." },
-  { e: "🐨", p: "Que animal tem impressões digitais muito parecidas com as humanas?", a: ["Coala", "Cavalo", "Golfinho", "Minhoca detetive"], x: "Até especialistas podem se confundir." },
-  { e: "🦦", p: "Por que as lontras-marinhas às vezes dormem de mãos dadas?", a: ["Para não se afastarem boiando", "Para jogar adoleta", "Para aquecer a água", "Para pescar em dupla"], x: "Assim a correnteza não leva ninguém." },
-  { e: "🍯", p: "Qual alimento, bem guardado, praticamente não estraga?", a: ["Mel", "Leite", "Abacate", "Marmita esquecida"], x: "Tem pouca água e é ácido: os micróbios sofrem." },
-  { e: "🦴", p: "Quantos ossos tem, em geral, um adulto?", a: ["206", "106", "406", "Depende da fofoca"], x: "Bebês nascem com mais, e vários se fundem." },
-  { e: "👑", p: "Cleópatra viveu mais perto no tempo de quê?", a: ["Da chegada à Lua", "Da construção da Grande Pirâmide", "Dos dinossauros", "Da invenção do fogo"], x: "A Grande Pirâmide já tinha uns 2.500 anos quando ela nasceu." },
-  {"e": "🐝", "p": "Quem produz o mel?", "a": ["Abelha", "Borboleta", "Formiga", "Mosca"], "x": "As abelhas fazem mel a partir do néctar das flores."},
-  {"e": "🐘", "p": "Qual é o maior animal terrestre?", "a": ["Elefante-africano", "Girafa", "Rinoceronte", "Hipopótamo"], "x": "Um macho pode passar de 6 toneladas."},
-  {"e": "🐋", "p": "Qual é o maior animal do planeta?", "a": ["Baleia-azul", "Elefante", "Tubarão-baleia", "Lula-gigante"], "x": "Ela pode passar de 25 metros."},
-  {"e": "🐆", "p": "Qual é o animal terrestre mais rápido?", "a": ["Guepardo", "Leão", "Cavalo", "Avestruz"], "x": "Ele passa de 90 km/h em corridas curtas."},
-  {"e": "🐸", "p": "Como se chama o filhote do sapo?", "a": ["Girino", "Potro", "Pintinho", "Bezerro"], "x": "O girino vive na água e depois ganha pernas."},
-  {"e": "🕷️", "p": "Quantas patas tem uma aranha?", "a": ["8", "6", "10", "12"], "x": "Aranhas são aracnídeos, não insetos."},
-  {"e": "🐜", "p": "Quantas patas tem um inseto?", "a": ["6", "4", "8", "10"], "x": "Todo inseto adulto tem três pares de patas."},
-  {"e": "🦇", "p": "Qual é o único mamífero que voa de verdade?", "a": ["Morcego", "Esquilo-voador", "Galinha", "Pinguim"], "x": "O esquilo-voador só plana."},
-  {"e": "🐧", "p": "Qual destas aves não voa?", "a": ["Pinguim", "Gaivota", "Beija-flor", "Pombo"], "x": "Em compensação, o pinguim nada muito bem."},
-  {"e": "🐦", "p": "Qual ave consegue voar para trás?", "a": ["Beija-flor", "Águia", "Papagaio", "Urubu"], "x": "As asas dele batem muito rápido."},
-  {"e": "🐄", "p": "Como se chama o filhote da vaca?", "a": ["Bezerro", "Potro", "Cabrito", "Leitão"], "x": "Potro é filhote de égua."},
-  {"e": "🐴", "p": "Como se chama o som do cavalo?", "a": ["Relincho", "Mugido", "Latido", "Miado"], "x": "Quem muge é o boi."},
-  {"e": "🐫", "p": "O que o camelo guarda nas corcovas?", "a": ["Gordura", "Água", "Leite", "Segredos"], "x": "A gordura vira energia quando falta comida."},
-  {"e": "🦎", "p": "O que o camaleão é famoso por fazer?", "a": ["Mudar de cor", "Cantar ópera", "Voar", "Latir"], "x": "A cor muda por humor, temperatura e comunicação."},
-  {"e": "🐬", "p": "O golfinho é um...", "a": ["Mamífero", "Peixe", "Anfíbio", "Réptil"], "x": "Ele respira ar e mama quando filhote."},
-  {"e": "🦘", "p": "Onde os cangurus carregam os filhotes?", "a": ["Numa bolsa", "Nas costas", "Na boca", "Num carrinho"], "x": "A bolsa se chama marsúpio."},
-  {"e": "🐛", "p": "A lagarta se transforma em quê?", "a": ["Borboleta", "Minhoca", "Besouro d'água", "Cobra"], "x": "Isso se chama metamorfose."},
-  {"e": "🐍", "p": "Como a cobra sente cheiros?", "a": ["Com ajuda da língua", "Com a cauda", "Com as escamas da barriga", "Com um nariz de palhaço"], "x": "A língua leva partículas a um órgão no céu da boca."},
-  {"e": "🦥", "p": "Qual animal é famoso por ser muito lento?", "a": ["Bicho-preguiça", "Lebre", "Guepardo", "Beija-flor"], "x": "Ele economiza energia o tempo todo."},
-  {"e": "🐊", "p": "O jacaré é um...", "a": ["Réptil", "Mamífero", "Anfíbio", "Peixe"], "x": "Ele tem escamas e bota ovos."},
-  {"e": "🌎", "p": "Em que planeta vivemos?", "a": ["Terra", "Marte", "Vênus", "Netuno"], "x": "É o terceiro a partir do Sol."},
-  {"e": "🔴", "p": "Qual é o planeta vermelho?", "a": ["Marte", "Júpiter", "Saturno", "Mercúrio"], "x": "A cor vem do óxido de ferro, tipo ferrugem."},
-  {"e": "🪐", "p": "Qual é o maior planeta do Sistema Solar?", "a": ["Júpiter", "Saturno", "Terra", "Netuno"], "x": "Caberiam mais de mil Terras dentro dele."},
-  {"e": "☀️", "p": "O Sol é o quê?", "a": ["Uma estrela", "Um planeta", "Um cometa", "Uma lâmpada gigante"], "x": "É a estrela mais próxima de nós."},
-  {"e": "🌙", "p": "Quem foi a primeira pessoa a pisar na Lua?", "a": ["Neil Armstrong", "Yuri Gagarin", "Santos Dumont", "São Jorge"], "x": "Foi em 1969."},
-  {"e": "🚀", "p": "Quem foi a primeira pessoa a ir ao espaço?", "a": ["Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin", "Buzz Lightyear"], "x": "O russo Gagarin voou em 1961."},
-  {"e": "☄️", "p": "Qual planeta fica mais perto do Sol?", "a": ["Mercúrio", "Vênus", "Terra", "Marte"], "x": "Um ano lá dura só 88 dias."},
-  {"e": "🌡️", "p": "Qual é o planeta mais quente?", "a": ["Vênus", "Mercúrio", "Marte", "Júpiter"], "x": "A atmosfera grossa de Vênus segura o calor."},
-  {"e": "💧", "p": "A que temperatura a água ferve ao nível do mar?", "a": ["100 °C", "50 °C", "0 °C", "1000 °C"], "x": "Em lugares altos, ferve antes."},
-  {"e": "🧊", "p": "A que temperatura a água pura congela?", "a": ["0 °C", "10 °C", "100 °C", "-50 °C"], "x": "Nessa hora vira gelo."},
-  {"e": "🌱", "p": "Que gás as plantas absorvem na fotossíntese?", "a": ["Gás carbônico", "Oxigênio", "Hélio", "Gás de cozinha"], "x": "Elas liberam oxigênio."},
-  {"e": "🫁", "p": "Qual órgão usamos para respirar?", "a": ["Pulmão", "Fígado", "Estômago", "Rim"], "x": "Temos dois pulmões."},
-  {"e": "❤️", "p": "Qual órgão bombeia o sangue?", "a": ["Coração", "Cérebro", "Pulmão", "Baço"], "x": "Ele é um músculo que não para."},
-  {"e": "🦷", "p": "Quantos dentes de leite uma criança costuma ter?", "a": ["20", "10", "32", "50"], "x": "Os permanentes podem chegar a 32."},
-  {"e": "👂", "p": "Onde fica o menor osso do corpo humano?", "a": ["No ouvido", "No dedo do pé", "No nariz", "Na língua"], "x": "É o estribo, com poucos milímetros."},
-  {"e": "🦵", "p": "Qual é o osso mais longo do corpo?", "a": ["Fêmur", "Costela", "Úmero", "Clavícula"], "x": "Fica na coxa."},
-  {"e": "🌈", "p": "Quantas cores costumamos contar no arco-íris?", "a": ["7", "3", "5", "20"], "x": "Vermelho, laranja, amarelo, verde, azul, anil e violeta."},
-  {"e": "🎨", "p": "Misturando tinta azul com amarela, sai...", "a": ["Verde", "Roxo", "Laranja", "Marrom-chocolate"], "x": "Azul com vermelho dá roxo."},
-  {"e": "🟠", "p": "Vermelho com amarelo dá qual cor?", "a": ["Laranja", "Verde", "Roxo", "Azul"], "x": "São duas cores primárias da pintura."},
-  {"e": "🧲", "p": "O ímã atrai principalmente...", "a": ["Ferro", "Madeira", "Plástico", "Vidro"], "x": "Aço comum também é atraído."},
-  {"e": "🇧🇷", "p": "Qual é a capital do Brasil?", "a": ["Brasília", "Rio de Janeiro", "São Paulo", "Salvador"], "x": "Foi inaugurada em 1960."},
-  {"e": "🏖️", "p": "Qual é a capital do Ceará?", "a": ["Fortaleza", "Recife", "Natal", "Teresina"], "x": "Terra de humorista e praia bonita."},
-  {"e": "🎭", "p": "Qual é a capital de Pernambuco?", "a": ["Recife", "Olinda", "Maceió", "João Pessoa"], "x": "Recife é famosa pelo frevo."},
-  {"e": "🥁", "p": "Qual é a capital da Bahia?", "a": ["Salvador", "Aracaju", "Ilhéus", "Porto Seguro"], "x": "Foi a primeira capital do Brasil."},
-  {"e": "🏙️", "p": "Qual é o estado mais populoso do Brasil?", "a": ["São Paulo", "Minas Gerais", "Bahia", "Acre"], "x": "São mais de 40 milhões de pessoas."},
-  {"e": "🗺️", "p": "Qual é o maior estado do Brasil em área?", "a": ["Amazonas", "Pará", "Mato Grosso", "Sergipe"], "x": "Sergipe é o menor."},
-  {"e": "🌳", "p": "Qual é a maior floresta tropical do mundo?", "a": ["Amazônia", "Mata Atlântica", "Floresta do Congo", "A praça do bairro"], "x": "Ela se espalha por vários países."},
-  {"e": "🗼", "p": "Em que país fica a Torre Eiffel?", "a": ["França", "Itália", "Inglaterra", "Japão"], "x": "Fica em Paris."},
-  {"e": "🍕", "p": "A pizza como conhecemos vem de qual país?", "a": ["Itália", "China", "México", "Alemanha"], "x": "Nápoles é a terra da pizza."},
-  {"e": "🗾", "p": "Qual é a capital do Japão?", "a": ["Tóquio", "Pequim", "Seul", "Bangkok"], "x": "É uma das maiores cidades do mundo."},
-  {"e": "🏜️", "p": "Qual é o maior deserto quente do mundo?", "a": ["Saara", "Atacama", "Kalahari", "Lençóis Maranhenses"], "x": "Fica no norte da África."},
-  {"e": "🌊", "p": "Qual é o maior oceano?", "a": ["Pacífico", "Atlântico", "Índico", "Ártico"], "x": "É maior que todos os continentes juntos."},
-  {"e": "🔺", "p": "Em que país ficam as pirâmides de Gizé?", "a": ["Egito", "México", "Grécia", "Índia"], "x": "Perto da cidade do Cairo."},
-  {"e": "🗽", "p": "Em que cidade fica a Estátua da Liberdade?", "a": ["Nova York", "Londres", "Los Angeles", "Paris"], "x": "Foi um presente da França."},
-  {"e": "⛰️", "p": "Qual é a montanha mais alta acima do nível do mar?", "a": ["Everest", "Pico da Neblina", "Kilimanjaro", "Monte Fuji"], "x": "São quase 8.849 metros."},
-  {"e": "🐨", "p": "Em que país vivem os coalas na natureza?", "a": ["Austrália", "Brasil", "Canadá", "Egito"], "x": "Eles adoram folhas de eucalipto."},
-  {"e": "🐼", "p": "De que país é o panda-gigante?", "a": ["China", "Índia", "Rússia", "Peru"], "x": "Ele come principalmente bambu."},
-  {"e": "⚽", "p": "Quantos jogadores de um time de futebol começam em campo?", "a": ["11", "9", "7", "22"], "x": "Contando o goleiro."},
-  {"e": "🏆", "p": "Qual país ganhou mais Copas do Mundo masculinas?", "a": ["Brasil", "Alemanha", "Argentina", "Itália"], "x": "São cinco títulos."},
-  {"e": "👟", "p": "Qual jogador ficou conhecido como o Rei do Futebol?", "a": ["Pelé", "Maradona", "Zico", "Romário"], "x": "Ele ganhou três Copas."},
-  {"e": "🏀", "p": "No basquete, onde a bola deve entrar?", "a": ["Na cesta", "No gol", "No buraco", "Na raquete"], "x": "A cesta fica a 3,05 m do chão."},
-  {"e": "🏐", "p": "Quantos jogadores por time ficam na quadra de vôlei?", "a": ["6", "5", "7", "11"], "x": "Eles fazem rodízio."},
-  {"e": "🥋", "p": "Qual luta brasileira tem berimbau e ginga?", "a": ["Capoeira", "Judô", "Caratê", "Sumô"], "x": "Mistura luta, música e dança."},
-  {"e": "➕", "p": "Quanto é 7 x 8?", "a": ["56", "54", "48", "78"], "x": "Cinco, seis, sete, oito: 56 = 7 x 8."},
-  {"e": "➗", "p": "Quanto é 100 dividido por 4?", "a": ["25", "20", "40", "50"], "x": "Quatro moedas de 25 centavos fazem um real."},
-  {"e": "🧮", "p": "Qual é a metade de 2 mais 2?", "a": ["3", "2", "4", "1"], "x": "Metade de 2 é 1, e 1 + 2 = 3."},
-  {"e": "🔺", "p": "Quantos lados tem um triângulo?", "a": ["3", "4", "5", "6"], "x": "Tri quer dizer três."},
-  {"e": "🛑", "p": "Quantos lados tem um hexágono?", "a": ["6", "5", "7", "8"], "x": "O favo de mel tem esse formato."},
-  {"e": "⏰", "p": "Quantos minutos tem uma hora e meia?", "a": ["90", "60", "100", "150"], "x": "60 + 30 = 90."},
-  {"e": "📆", "p": "Quantos dias tem um ano bissexto?", "a": ["366", "365", "364", "400"], "x": "O dia extra é 29 de fevereiro."},
-  {"e": "🥚", "p": "Uma dúzia e meia de ovos são quantos ovos?", "a": ["18", "12", "16", "24"], "x": "12 + 6 = 18."},
-  {"e": "🕰️", "p": "Quantos anos tem um século?", "a": ["100", "10", "50", "1000"], "x": "Mil anos é um milênio."},
-  {"e": "🔤", "p": "Quantas vogais tem o alfabeto português?", "a": ["5", "3", "7", "10"], "x": "A, E, I, O, U."},
-  {"e": "📖", "p": "Qual é o plural de pão?", "a": ["Pães", "Pãos", "Pões", "Pãezões"], "x": "Já o plural de mão é mãos."},
-  {"e": "🔁", "p": "Qual palavra se lê igual de trás para frente?", "a": ["Arara", "Banana", "Girafa", "Macaco"], "x": "Isso se chama palíndromo."},
-  {"e": "↔️", "p": "Qual é o contrário de alto?", "a": ["Baixo", "Grande", "Largo", "Comprido"], "x": "São antônimos."},
-  {"e": "📚", "p": "Quem criou a Turma da Mônica?", "a": ["Mauricio de Sousa", "Ziraldo", "Monteiro Lobato", "Walt Disney"], "x": "A Mônica nasceu nas tirinhas em 1963."},
-  {"e": "🌽", "p": "Quem criou o Sítio do Picapau Amarelo?", "a": ["Monteiro Lobato", "Mauricio de Sousa", "Ziraldo", "Machado de Assis"], "x": "Emília é a boneca falante."},
-  {"e": "🌪️", "p": "No folclore, quem vive num redemoinho e tem uma perna só?", "a": ["Saci-Pererê", "Curupira", "Boitatá", "Lobisomem"], "x": "Ele usa um gorro vermelho."},
-  {"e": "👣", "p": "Qual personagem do folclore tem os pés virados para trás?", "a": ["Curupira", "Saci", "Iara", "Boto"], "x": "Os rastros confundem os caçadores."},
-  {"e": "✈️", "p": "Qual brasileiro voou com o 14-Bis?", "a": ["Santos Dumont", "Pedro Álvares Cabral", "Ayrton Senna", "Oswaldo Cruz"], "x": "Foi em Paris, em 1906."},
-  {"e": "⛵", "p": "Em que ano os portugueses chegaram ao Brasil com Cabral?", "a": ["1500", "1400", "1822", "1900"], "x": "Já havia milhões de indígenas aqui."},
-  {"e": "🎆", "p": "Em que ano o Brasil declarou a Independência?", "a": ["1822", "1500", "1889", "1964"], "x": "Foi no dia 7 de setembro."},
-  {"e": "💡", "p": "Qual cor do semáforo manda parar?", "a": ["Vermelho", "Verde", "Amarelo", "Rosa-choque"], "x": "Amarelo pede atenção."},
-  {"e": "🚒", "p": "Qual é o número dos Bombeiros no Brasil?", "a": ["193", "190", "192", "100"], "x": "190 é a Polícia e 192 é o SAMU."},
-  {"e": "🧩", "p": "O que é, o que é: tem dentes mas não morde?", "a": ["Pente", "Cachorro", "Tubarão", "Jacaré banguela"], "x": "O pente só penteia."},
-  {"e": "🕳️", "p": "O que é, o que é: quanto mais se tira, maior fica?", "a": ["Buraco", "Bolo", "Salário", "Sorvete"], "x": "Quanto mais terra sai, maior o buraco."},
-  {"e": "💦", "p": "O que é, o que é: quanto mais seca, mais molhada fica?", "a": ["Toalha", "Areia", "Pedra", "Peneira"], "x": "Ela pega a água para ela."},
-  {"e": "⌚", "p": "O que é, o que é: tem ponteiros e não é aula de apontar?", "a": ["Relógio", "Lápis", "Flecha", "Bússola de brinquedo quebrada"], "x": "Tic-tac!"},
-  {"e": "📬", "p": "O que é, o que é: tem pescoço mas não tem cabeça?", "a": ["Garrafa", "Girafa", "Ganso", "Galinha"], "x": "A girafa tem as duas coisas."},
-  {"e": "🚪", "p": "O que é, o que é: entra na casa mas fica do lado de fora?", "a": ["Botão", "Sofá", "Geladeira", "Cachorro folgado"], "x": "O botão entra na casa dele na camisa."},
-  {"e": "🌧️", "p": "O que é, o que é: cai em pé e corre deitado?", "a": ["Chuva", "Gato", "Bola", "Saci"], "x": "Cai do céu e escorre pelo chão."},
-  {"e": "🦶", "p": "O que é, o que é: tem pé mas não anda?", "a": ["Mesa", "Pato", "Criança", "Sapo"], "x": "E nem usa sapato."},
-  {"e": "🤐", "p": "O que é, o que é: se você falar o nome, ele acaba?", "a": ["Silêncio", "Segredo de bolo", "Sono", "Soluço"], "x": "Shhh..."}
+  {"e": "🐙", "p": "Quantos corações tem um polvo?", "a": ["Três", "Um", "Oito", "Nenhum, vive de boletos"], "x": "Dois mandam sangue para as brânquias e um para o resto do corpo.", "c": "animais"},
+  {"e": "🍌", "p": "Para a botânica, qual destes é uma baga?", "a": ["Banana", "Morango", "Framboesa", "Coxinha"], "x": "A banana é uma baga. O morango, apesar da fama, não é.", "c": "geral"},
+  {"e": "🟫", "p": "Qual animal faz cocô em forma de cubo?", "a": ["Vombate", "Coala", "Capivara", "Pinguim engenheiro"], "x": "O intestino do vombate molda cubinhos. Arquitetura pura!", "c": "animais"},
+  {"e": "👧", "p": "O pai de Maria tem 5 filhas: Lalá, Lelé, Lili, Loló e...?", "a": ["Maria", "Lulu", "Lolô Segunda", "A vizinha"], "x": "Leia de novo: é o pai DE MARIA!", "c": "charadas"},
+  {"e": "📅", "p": "Quantos meses do ano têm 28 dias?", "a": ["Todos os 12", "Só 1", "Só 2", "Depende do salário"], "x": "Todo mês tem pelo menos 28 dias.", "c": "charadas"},
+  {"e": "🏃", "p": "Numa corrida, você ultrapassa o 2º colocado. Em que posição fica?", "a": ["2º", "1º", "3º", "No hospital, sem fôlego"], "x": "Você tomou o lugar dele. O líder continua na frente.", "c": "charadas"},
+  {"e": "🐓", "p": "Um galo bota um ovo no alto do telhado. Para que lado o ovo cai?", "a": ["Galo não bota ovo", "Para a esquerda", "Para a direita", "Para cima, por rebeldia"], "x": "Quem bota ovo é a galinha!", "c": "charadas"},
+  {"e": "⚖️", "p": "O que pesa mais: 1 kg de ferro ou 1 kg de algodão?", "a": ["Pesam igual", "O ferro", "O algodão", "O que estiver com preguiça"], "x": "1 kg é 1 kg. O algodão só ocupa mais espaço.", "c": "charadas"},
+  {"e": "🐻‍❄️", "p": "Qual é a cor da pele do urso-polar?", "a": ["Preta", "Branca", "Rosa", "Azul congelado"], "x": "A pele é escura; os pelos translúcidos é que parecem brancos.", "c": "animais"},
+  {"e": "🦒", "p": "Quantas vértebras há no pescoço de uma girafa?", "a": ["7, como nós", "27", "54", "Uma bem comprida"], "x": "O mesmo número que o nosso, só que enormes.", "c": "animais"},
+  {"e": "🦋", "p": "Com que parte do corpo a borboleta sente o gosto?", "a": ["Com os pés", "Com as asas", "Com os olhos", "Com o Wi-Fi"], "x": "Ela pisa na folha e já sabe o sabor.", "c": "animais"},
+  {"e": "🪐", "p": "Em qual planeta um dia dura mais que um ano?", "a": ["Vênus", "Marte", "Júpiter", "Segunda-feira"], "x": "Vênus gira tão devagar que dá a volta no Sol antes de girar em si.", "c": "geral"},
+  {"e": "🦐", "p": "Onde fica o coração do camarão?", "a": ["Na região da cabeça", "Na cauda", "Nas patas", "No prato de estrogonofe"], "x": "Fica no cefalotórax, a parte que chamamos de cabeça.", "c": "animais"},
+  {"e": "🪼", "p": "Qual destes animais não tem cérebro?", "a": ["Água-viva", "Lula", "Abelha", "Meu primo (tecnicamente)"], "x": "A água-viva usa só uma rede de nervos.", "c": "animais"},
+  {"e": "👁️", "p": "Qual ave tem o olho maior que o próprio cérebro?", "a": ["Avestruz", "Galinha", "Coruja-buraqueira", "Pombo de praça"], "x": "Cada olho do avestruz tem uns 5 cm.", "c": "animais"},
+  {"e": "🐊", "p": "O que o crocodilo não consegue fazer?", "a": ["Botar a língua para fora", "Nadar", "Abrir a boca", "Tomar sol"], "x": "A língua dele é presa ao fundo da boca.", "c": "animais"},
+  {"e": "🥜", "p": "O amendoim é, botanicamente, um(a)...", "a": ["Leguminosa", "Noz", "Raiz", "Feijão de festa junina"], "x": "É parente do feijão e da ervilha.", "c": "geral"},
+  {"e": "🗼", "p": "O que acontece com a Torre Eiffel no calor?", "a": ["Fica um pouco mais alta", "Encolhe pela metade", "Muda de cor", "Vai à praia"], "x": "O metal dilata e ela pode crescer mais de 10 cm.", "c": "geral"},
+  {"e": "🦈", "p": "Quem surgiu primeiro na Terra?", "a": ["Os tubarões", "As árvores", "Os dinossauros", "O grupo da família"], "x": "Tubarões existem há mais de 400 milhões de anos.", "c": "geral"},
+  {"e": "🐨", "p": "Que animal tem impressões digitais muito parecidas com as humanas?", "a": ["Coala", "Cavalo", "Golfinho", "Minhoca detetive"], "x": "Até especialistas podem se confundir.", "c": "animais"},
+  {"e": "🦦", "p": "Por que as lontras-marinhas às vezes dormem de mãos dadas?", "a": ["Para não se afastarem boiando", "Para jogar adoleta", "Para aquecer a água", "Para pescar em dupla"], "x": "Assim a correnteza não leva ninguém.", "c": "animais"},
+  {"e": "🍯", "p": "Qual alimento, bem guardado, praticamente não estraga?", "a": ["Mel", "Leite", "Abacate", "Marmita esquecida"], "x": "Tem pouca água e é ácido: os micróbios sofrem.", "c": "geral"},
+  {"e": "🦴", "p": "Quantos ossos tem, em geral, um adulto?", "a": ["206", "106", "406", "Depende da fofoca"], "x": "Bebês nascem com mais, e vários se fundem.", "c": "geral"},
+  {"e": "👑", "p": "Cleópatra viveu mais perto no tempo de quê?", "a": ["Da chegada à Lua", "Da construção da Grande Pirâmide", "Dos dinossauros", "Da invenção do fogo"], "x": "A Grande Pirâmide já tinha uns 2.500 anos quando ela nasceu.", "c": "geral"},
+  {"e": "🐝", "p": "Quem produz o mel?", "a": ["Abelha", "Borboleta", "Formiga", "Mosca"], "x": "As abelhas fazem mel a partir do néctar das flores.", "c": "animais", "f": 1},
+  {"e": "🐘", "p": "Qual é o maior animal terrestre?", "a": ["Elefante-africano", "Girafa", "Rinoceronte", "Hipopótamo"], "x": "Um macho pode passar de 6 toneladas.", "c": "animais", "f": 1},
+  {"e": "🐋", "p": "Qual é o maior animal do planeta?", "a": ["Baleia-azul", "Elefante", "Tubarão-baleia", "Lula-gigante"], "x": "Ela pode passar de 25 metros.", "c": "animais", "f": 1},
+  {"e": "🐆", "p": "Qual é o animal terrestre mais rápido?", "a": ["Guepardo", "Leão", "Cavalo", "Avestruz"], "x": "Ele passa de 90 km/h em corridas curtas.", "c": "animais", "f": 1},
+  {"e": "🐸", "p": "Como se chama o filhote do sapo?", "a": ["Girino", "Potro", "Pintinho", "Bezerro"], "x": "O girino vive na água e depois ganha pernas.", "c": "animais", "f": 1},
+  {"e": "🕷️", "p": "Quantas patas tem uma aranha?", "a": ["8", "6", "10", "12"], "x": "Aranhas são aracnídeos, não insetos.", "c": "animais", "f": 1},
+  {"e": "🐜", "p": "Quantas patas tem um inseto?", "a": ["6", "4", "8", "10"], "x": "Todo inseto adulto tem três pares de patas.", "c": "animais"},
+  {"e": "🦇", "p": "Qual é o único mamífero que voa de verdade?", "a": ["Morcego", "Esquilo-voador", "Galinha", "Pinguim"], "x": "O esquilo-voador só plana.", "c": "animais"},
+  {"e": "🐧", "p": "Qual destas aves não voa?", "a": ["Pinguim", "Gaivota", "Beija-flor", "Pombo"], "x": "Em compensação, o pinguim nada muito bem.", "c": "animais", "f": 1},
+  {"e": "🐦", "p": "Qual ave consegue voar para trás?", "a": ["Beija-flor", "Águia", "Papagaio", "Urubu"], "x": "As asas dele batem muito rápido.", "c": "animais"},
+  {"e": "🐄", "p": "Como se chama o filhote da vaca?", "a": ["Bezerro", "Potro", "Cabrito", "Leitão"], "x": "Potro é filhote de égua.", "c": "animais", "f": 1},
+  {"e": "🐴", "p": "Como se chama o som do cavalo?", "a": ["Relincho", "Mugido", "Latido", "Miado"], "x": "Quem muge é o boi.", "c": "animais", "f": 1},
+  {"e": "🐫", "p": "O que o camelo guarda nas corcovas?", "a": ["Gordura", "Água", "Leite", "Segredos"], "x": "A gordura vira energia quando falta comida.", "c": "animais"},
+  {"e": "🦎", "p": "O que o camaleão é famoso por fazer?", "a": ["Mudar de cor", "Cantar ópera", "Voar", "Latir"], "x": "A cor muda por humor, temperatura e comunicação.", "c": "animais", "f": 1},
+  {"e": "🐬", "p": "O golfinho é um...", "a": ["Mamífero", "Peixe", "Anfíbio", "Réptil"], "x": "Ele respira ar e mama quando filhote.", "c": "animais"},
+  {"e": "🦘", "p": "Onde os cangurus carregam os filhotes?", "a": ["Numa bolsa", "Nas costas", "Na boca", "Num carrinho"], "x": "A bolsa se chama marsúpio.", "c": "animais", "f": 1},
+  {"e": "🐛", "p": "A lagarta se transforma em quê?", "a": ["Borboleta", "Minhoca", "Besouro d'água", "Cobra"], "x": "Isso se chama metamorfose.", "c": "animais", "f": 1},
+  {"e": "🐍", "p": "Como a cobra sente cheiros?", "a": ["Com ajuda da língua", "Com a cauda", "Com as escamas da barriga", "Com um nariz de palhaço"], "x": "A língua leva partículas a um órgão no céu da boca.", "c": "animais"},
+  {"e": "🦥", "p": "Qual animal é famoso por ser muito lento?", "a": ["Bicho-preguiça", "Lebre", "Guepardo", "Beija-flor"], "x": "Ele economiza energia o tempo todo.", "c": "animais", "f": 1},
+  {"e": "🐊", "p": "O jacaré é um...", "a": ["Réptil", "Mamífero", "Anfíbio", "Peixe"], "x": "Ele tem escamas e bota ovos.", "c": "animais"},
+  {"e": "🌎", "p": "Em que planeta vivemos?", "a": ["Terra", "Marte", "Vênus", "Netuno"], "x": "É o terceiro a partir do Sol.", "c": "geral", "f": 1},
+  {"e": "🔴", "p": "Qual é o planeta vermelho?", "a": ["Marte", "Júpiter", "Saturno", "Mercúrio"], "x": "A cor vem do óxido de ferro, tipo ferrugem.", "c": "geral", "f": 1},
+  {"e": "🪐", "p": "Qual é o maior planeta do Sistema Solar?", "a": ["Júpiter", "Saturno", "Terra", "Netuno"], "x": "Caberiam mais de mil Terras dentro dele.", "c": "geral"},
+  {"e": "☀️", "p": "O Sol é o quê?", "a": ["Uma estrela", "Um planeta", "Um cometa", "Uma lâmpada gigante"], "x": "É a estrela mais próxima de nós.", "c": "geral", "f": 1},
+  {"e": "🌙", "p": "Quem foi a primeira pessoa a pisar na Lua?", "a": ["Neil Armstrong", "Yuri Gagarin", "Santos Dumont", "São Jorge"], "x": "Foi em 1969.", "c": "geral"},
+  {"e": "🚀", "p": "Quem foi a primeira pessoa a ir ao espaço?", "a": ["Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin", "Buzz Lightyear"], "x": "O russo Gagarin voou em 1961.", "c": "geral"},
+  {"e": "☄️", "p": "Qual planeta fica mais perto do Sol?", "a": ["Mercúrio", "Vênus", "Terra", "Marte"], "x": "Um ano lá dura só 88 dias.", "c": "geral"},
+  {"e": "🌡️", "p": "Qual é o planeta mais quente?", "a": ["Vênus", "Mercúrio", "Marte", "Júpiter"], "x": "A atmosfera grossa de Vênus segura o calor.", "c": "geral"},
+  {"e": "💧", "p": "A que temperatura a água ferve ao nível do mar?", "a": ["100 °C", "50 °C", "0 °C", "1000 °C"], "x": "Em lugares altos, ferve antes.", "c": "geral"},
+  {"e": "🧊", "p": "A que temperatura a água pura congela?", "a": ["0 °C", "10 °C", "100 °C", "-50 °C"], "x": "Nessa hora vira gelo.", "c": "geral"},
+  {"e": "🌱", "p": "Que gás as plantas absorvem na fotossíntese?", "a": ["Gás carbônico", "Oxigênio", "Hélio", "Gás de cozinha"], "x": "Elas liberam oxigênio.", "c": "geral"},
+  {"e": "🫁", "p": "Qual órgão usamos para respirar?", "a": ["Pulmão", "Fígado", "Estômago", "Rim"], "x": "Temos dois pulmões.", "c": "geral", "f": 1},
+  {"e": "❤️", "p": "Qual órgão bombeia o sangue?", "a": ["Coração", "Cérebro", "Pulmão", "Baço"], "x": "Ele é um músculo que não para.", "c": "geral", "f": 1},
+  {"e": "🦷", "p": "Quantos dentes de leite uma criança costuma ter?", "a": ["20", "10", "32", "50"], "x": "Os permanentes podem chegar a 32.", "c": "geral"},
+  {"e": "👂", "p": "Onde fica o menor osso do corpo humano?", "a": ["No ouvido", "No dedo do pé", "No nariz", "Na língua"], "x": "É o estribo, com poucos milímetros.", "c": "geral"},
+  {"e": "🦵", "p": "Qual é o osso mais longo do corpo?", "a": ["Fêmur", "Costela", "Úmero", "Clavícula"], "x": "Fica na coxa.", "c": "geral"},
+  {"e": "🌈", "p": "Quantas cores costumamos contar no arco-íris?", "a": ["7", "3", "5", "20"], "x": "Vermelho, laranja, amarelo, verde, azul, anil e violeta.", "c": "geral", "f": 1},
+  {"e": "🎨", "p": "Misturando tinta azul com amarela, sai...", "a": ["Verde", "Roxo", "Laranja", "Marrom-chocolate"], "x": "Azul com vermelho dá roxo.", "c": "geral", "f": 1},
+  {"e": "🟠", "p": "Vermelho com amarelo dá qual cor?", "a": ["Laranja", "Verde", "Roxo", "Azul"], "x": "São duas cores primárias da pintura.", "c": "geral", "f": 1},
+  {"e": "🧲", "p": "O ímã atrai principalmente...", "a": ["Ferro", "Madeira", "Plástico", "Vidro"], "x": "Aço comum também é atraído.", "c": "geral"},
+  {"e": "🇧🇷", "p": "Qual é a capital do Brasil?", "a": ["Brasília", "Rio de Janeiro", "São Paulo", "Salvador"], "x": "Foi inaugurada em 1960.", "c": "brasil", "f": 1},
+  {"e": "🏖️", "p": "Qual é a capital do Ceará?", "a": ["Fortaleza", "Recife", "Natal", "Teresina"], "x": "Terra de humorista e praia bonita.", "c": "brasil"},
+  {"e": "🎭", "p": "Qual é a capital de Pernambuco?", "a": ["Recife", "Olinda", "Maceió", "João Pessoa"], "x": "Recife é famosa pelo frevo.", "c": "brasil"},
+  {"e": "🥁", "p": "Qual é a capital da Bahia?", "a": ["Salvador", "Aracaju", "Ilhéus", "Porto Seguro"], "x": "Foi a primeira capital do Brasil.", "c": "brasil"},
+  {"e": "🏙️", "p": "Qual é o estado mais populoso do Brasil?", "a": ["São Paulo", "Minas Gerais", "Bahia", "Acre"], "x": "São mais de 40 milhões de pessoas.", "c": "brasil"},
+  {"e": "🗺️", "p": "Qual é o maior estado do Brasil em área?", "a": ["Amazonas", "Pará", "Mato Grosso", "Sergipe"], "x": "Sergipe é o menor.", "c": "brasil"},
+  {"e": "🌳", "p": "Qual é a maior floresta tropical do mundo?", "a": ["Amazônia", "Mata Atlântica", "Floresta do Congo", "A praça do bairro"], "x": "Ela se espalha por vários países.", "c": "geral"},
+  {"e": "🗼", "p": "Em que país fica a Torre Eiffel?", "a": ["França", "Itália", "Inglaterra", "Japão"], "x": "Fica em Paris.", "c": "geral"},
+  {"e": "🍕", "p": "A pizza como conhecemos vem de qual país?", "a": ["Itália", "China", "México", "Alemanha"], "x": "Nápoles é a terra da pizza.", "c": "geral"},
+  {"e": "🗾", "p": "Qual é a capital do Japão?", "a": ["Tóquio", "Pequim", "Seul", "Bangkok"], "x": "É uma das maiores cidades do mundo.", "c": "geral"},
+  {"e": "🏜️", "p": "Qual é o maior deserto quente do mundo?", "a": ["Saara", "Atacama", "Kalahari", "Lençóis Maranhenses"], "x": "Fica no norte da África.", "c": "geral"},
+  {"e": "🌊", "p": "Qual é o maior oceano?", "a": ["Pacífico", "Atlântico", "Índico", "Ártico"], "x": "É maior que todos os continentes juntos.", "c": "geral"},
+  {"e": "🔺", "p": "Em que país ficam as pirâmides de Gizé?", "a": ["Egito", "México", "Grécia", "Índia"], "x": "Perto da cidade do Cairo.", "c": "geral"},
+  {"e": "🗽", "p": "Em que cidade fica a Estátua da Liberdade?", "a": ["Nova York", "Londres", "Los Angeles", "Paris"], "x": "Foi um presente da França.", "c": "geral"},
+  {"e": "⛰️", "p": "Qual é a montanha mais alta acima do nível do mar?", "a": ["Everest", "Pico da Neblina", "Kilimanjaro", "Monte Fuji"], "x": "São quase 8.849 metros.", "c": "geral"},
+  {"e": "🐨", "p": "Em que país vivem os coalas na natureza?", "a": ["Austrália", "Brasil", "Canadá", "Egito"], "x": "Eles adoram folhas de eucalipto.", "c": "animais"},
+  {"e": "🐼", "p": "De que país é o panda-gigante?", "a": ["China", "Índia", "Rússia", "Peru"], "x": "Ele come principalmente bambu.", "c": "animais"},
+  {"e": "⚽", "p": "Quantos jogadores de um time de futebol começam em campo?", "a": ["11", "9", "7", "22"], "x": "Contando o goleiro.", "c": "futebol", "f": 1},
+  {"e": "🏆", "p": "Qual país ganhou mais Copas do Mundo masculinas?", "a": ["Brasil", "Alemanha", "Argentina", "Itália"], "x": "São cinco títulos.", "c": "futebol"},
+  {"e": "👟", "p": "Qual jogador ficou conhecido como o Rei do Futebol?", "a": ["Pelé", "Maradona", "Zico", "Romário"], "x": "Ele ganhou três Copas.", "c": "futebol"},
+  {"e": "🏀", "p": "No basquete, onde a bola deve entrar?", "a": ["Na cesta", "No gol", "No buraco", "Na raquete"], "x": "A cesta fica a 3,05 m do chão.", "c": "geral", "f": 1},
+  {"e": "🏐", "p": "Quantos jogadores por time ficam na quadra de vôlei?", "a": ["6", "5", "7", "11"], "x": "Eles fazem rodízio.", "c": "geral"},
+  {"e": "🥋", "p": "Qual luta brasileira tem berimbau e ginga?", "a": ["Capoeira", "Judô", "Caratê", "Sumô"], "x": "Mistura luta, música e dança.", "c": "brasil"},
+  {"e": "➕", "p": "Quanto é 7 x 8?", "a": ["56", "54", "48", "78"], "x": "Cinco, seis, sete, oito: 56 = 7 x 8.", "c": "matematica"},
+  {"e": "➗", "p": "Quanto é 100 dividido por 4?", "a": ["25", "20", "40", "50"], "x": "Quatro moedas de 25 centavos fazem um real.", "c": "matematica", "f": 1},
+  {"e": "🧮", "p": "Qual é a metade de 2 mais 2?", "a": ["3", "2", "4", "1"], "x": "Metade de 2 é 1, e 1 + 2 = 3.", "c": "matematica"},
+  {"e": "🔺", "p": "Quantos lados tem um triângulo?", "a": ["3", "4", "5", "6"], "x": "Tri quer dizer três.", "c": "matematica", "f": 1},
+  {"e": "🛑", "p": "Quantos lados tem um hexágono?", "a": ["6", "5", "7", "8"], "x": "O favo de mel tem esse formato.", "c": "matematica"},
+  {"e": "⏰", "p": "Quantos minutos tem uma hora e meia?", "a": ["90", "60", "100", "150"], "x": "60 + 30 = 90.", "c": "matematica"},
+  {"e": "📆", "p": "Quantos dias tem um ano bissexto?", "a": ["366", "365", "364", "400"], "x": "O dia extra é 29 de fevereiro.", "c": "matematica"},
+  {"e": "🥚", "p": "Uma dúzia e meia de ovos são quantos ovos?", "a": ["18", "12", "16", "24"], "x": "12 + 6 = 18.", "c": "matematica"},
+  {"e": "🕰️", "p": "Quantos anos tem um século?", "a": ["100", "10", "50", "1000"], "x": "Mil anos é um milênio.", "c": "matematica"},
+  {"e": "🔤", "p": "Quantas vogais tem o alfabeto português?", "a": ["5", "3", "7", "10"], "x": "A, E, I, O, U.", "c": "geral", "f": 1},
+  {"e": "📖", "p": "Qual é o plural de pão?", "a": ["Pães", "Pãos", "Pões", "Pãezões"], "x": "Já o plural de mão é mãos.", "c": "geral"},
+  {"e": "🔁", "p": "Qual palavra se lê igual de trás para frente?", "a": ["Arara", "Banana", "Girafa", "Macaco"], "x": "Isso se chama palíndromo.", "c": "geral"},
+  {"e": "↔️", "p": "Qual é o contrário de alto?", "a": ["Baixo", "Grande", "Largo", "Comprido"], "x": "São antônimos.", "c": "geral", "f": 1},
+  {"e": "📚", "p": "Quem criou a Turma da Mônica?", "a": ["Mauricio de Sousa", "Ziraldo", "Monteiro Lobato", "Walt Disney"], "x": "A Mônica nasceu nas tirinhas em 1963.", "c": "brasil", "f": 1},
+  {"e": "🌽", "p": "Quem criou o Sítio do Picapau Amarelo?", "a": ["Monteiro Lobato", "Mauricio de Sousa", "Ziraldo", "Machado de Assis"], "x": "Emília é a boneca falante.", "c": "brasil"},
+  {"e": "🌪️", "p": "No folclore, quem vive num redemoinho e tem uma perna só?", "a": ["Saci-Pererê", "Curupira", "Boitatá", "Lobisomem"], "x": "Ele usa um gorro vermelho.", "c": "brasil", "f": 1},
+  {"e": "👣", "p": "Qual personagem do folclore tem os pés virados para trás?", "a": ["Curupira", "Saci", "Iara", "Boto"], "x": "Os rastros confundem os caçadores.", "c": "brasil"},
+  {"e": "✈️", "p": "Qual brasileiro voou com o 14-Bis?", "a": ["Santos Dumont", "Pedro Álvares Cabral", "Ayrton Senna", "Oswaldo Cruz"], "x": "Foi em Paris, em 1906.", "c": "brasil"},
+  {"e": "⛵", "p": "Em que ano os portugueses chegaram ao Brasil com Cabral?", "a": ["1500", "1400", "1822", "1900"], "x": "Já havia milhões de indígenas aqui.", "c": "brasil"},
+  {"e": "🎆", "p": "Em que ano o Brasil declarou a Independência?", "a": ["1822", "1500", "1889", "1964"], "x": "Foi no dia 7 de setembro.", "c": "brasil"},
+  {"e": "💡", "p": "Qual cor do semáforo manda parar?", "a": ["Vermelho", "Verde", "Amarelo", "Rosa-choque"], "x": "Amarelo pede atenção.", "c": "geral", "f": 1},
+  {"e": "🚒", "p": "Qual é o número dos Bombeiros no Brasil?", "a": ["193", "190", "192", "100"], "x": "190 é a Polícia e 192 é o SAMU.", "c": "brasil"},
+  {"e": "🧩", "p": "O que é, o que é: tem dentes mas não morde?", "a": ["Pente", "Cachorro", "Tubarão", "Jacaré banguela"], "x": "O pente só penteia.", "c": "charadas", "f": 1},
+  {"e": "🕳️", "p": "O que é, o que é: quanto mais se tira, maior fica?", "a": ["Buraco", "Bolo", "Salário", "Sorvete"], "x": "Quanto mais terra sai, maior o buraco.", "c": "charadas", "f": 1},
+  {"e": "💦", "p": "O que é, o que é: quanto mais seca, mais molhada fica?", "a": ["Toalha", "Areia", "Pedra", "Peneira"], "x": "Ela pega a água para ela.", "c": "charadas", "f": 1},
+  {"e": "⌚", "p": "O que é, o que é: tem ponteiros e não é aula de apontar?", "a": ["Relógio", "Lápis", "Flecha", "Bússola de brinquedo quebrada"], "x": "Tic-tac!", "c": "charadas", "f": 1},
+  {"e": "📬", "p": "O que é, o que é: tem pescoço mas não tem cabeça?", "a": ["Garrafa", "Girafa", "Ganso", "Galinha"], "x": "A girafa tem as duas coisas.", "c": "charadas"},
+  {"e": "🚪", "p": "O que é, o que é: entra na casa mas fica do lado de fora?", "a": ["Botão", "Sofá", "Geladeira", "Cachorro folgado"], "x": "O botão entra na casa dele na camisa.", "c": "charadas"},
+  {"e": "🌧️", "p": "O que é, o que é: cai em pé e corre deitado?", "a": ["Chuva", "Gato", "Bola", "Saci"], "x": "Cai do céu e escorre pelo chão.", "c": "charadas", "f": 1},
+  {"e": "🦶", "p": "O que é, o que é: tem pé mas não anda?", "a": ["Mesa", "Pato", "Criança", "Sapo"], "x": "E nem usa sapato.", "c": "charadas", "f": 1},
+  {"e": "🤐", "p": "O que é, o que é: se você falar o nome, ele acaba?", "a": ["Silêncio", "Segredo de bolo", "Sono", "Soluço"], "x": "Shhh...", "c": "charadas"},
+  {"e": "🥅", "p": "Qual jogador pode pegar a bola com as mãos dentro da própria área?", "a": ["Goleiro", "Atacante", "Zagueiro", "Gandula"], "x": "Fora da área, nem ele pode.", "c": "futebol", "f": 1},
+  {"e": "🟥", "p": "Qual cartão expulsa o jogador?", "a": ["Vermelho", "Amarelo", "Azul-bebê", "Verde"], "x": "Dois amarelos também viram um vermelho.", "c": "futebol", "f": 1},
+  {"e": "⏱️", "p": "Quantos minutos tem um jogo normal, sem acréscimos?", "a": ["90", "45", "60", "120"], "x": "São dois tempos de 45.", "c": "futebol"},
+  {"e": "🎯", "p": "A que distância do gol fica a marca do pênalti?", "a": ["11 metros", "5 metros", "20 metros", "1 quilômetro"], "x": "Por isso também chamam de \"onze metros\".", "c": "futebol"},
+  {"e": "🏟️", "p": "Qual país sediou a Copa do Mundo de 2014?", "a": ["Brasil", "Alemanha", "Rússia", "Catar"], "x": "A Alemanha foi a campeã.", "c": "futebol"},
+  {"e": "🏆", "p": "Quem ganhou a Copa do Mundo masculina de 2022?", "a": ["Argentina", "França", "Brasil", "Croácia"], "x": "A final contra a França foi para os pênaltis.", "c": "futebol"},
+  {"e": "🥇", "p": "Que país ganhou a primeira Copa do Mundo, em 1930?", "a": ["Uruguai", "Brasil", "Itália", "Inglaterra"], "x": "E ainda jogou em casa.", "c": "futebol"},
+  {"e": "🎩", "p": "Como se chama quando um jogador faz três gols no mesmo jogo?", "a": ["Hat-trick", "Triplex", "Trio elétrico", "Gol de ouro"], "x": "Em inglês, algo como \"truque do chapéu\".", "c": "futebol"},
+  {"e": "👑", "p": "Qual brasileira foi eleita seis vezes a melhor jogadora do mundo pela FIFA?", "a": ["Marta", "Formiga", "Cristiane", "Debinha"], "x": "Marta é chamada de Rainha.", "c": "futebol"},
+  {"e": "👕", "p": "Qual é a cor da camisa principal da seleção brasileira?", "a": ["Amarela", "Vermelha", "Roxa", "Preta"], "x": "Por isso o apelido \"Canarinho\".", "c": "futebol", "f": 1},
+  {"e": "⭐", "p": "Em que ano o Brasil conquistou o pentacampeonato?", "a": ["2002", "1994", "2010", "1970"], "x": "Foi na Copa da Coreia e do Japão.", "c": "futebol"},
+  {"e": "🙌", "p": "Como se repõe a bola que saiu pela lateral?", "a": ["Com as mãos", "De cabeça", "De calcanhar", "De bicicleta"], "x": "É o arremesso lateral.", "c": "futebol", "f": 1},
+  {"e": "🏟️", "p": "Em qual cidade fica o estádio do Maracanã?", "a": ["Rio de Janeiro", "São Paulo", "Fortaleza", "Belo Horizonte"], "x": "Ele foi inaugurado em 1950.", "c": "futebol"},
+  {"e": "🚩", "p": "Como se chama o gol feito direto da cobrança de escanteio?", "a": ["Gol olímpico", "Gol contra", "Gol de placa", "Gol de letra"], "x": "O nome veio de um jogo contra campeões olímpicos.", "c": "futebol"},
+  {"e": "➕", "p": "Quanto é 9 + 8?", "a": ["17", "16", "18", "19"], "x": "9 + 8 = 17.", "c": "matematica", "f": 1},
+  {"e": "✖️", "p": "Quanto é 6 x 6?", "a": ["36", "30", "42", "66"], "x": "Seis fileiras de seis.", "c": "matematica"},
+  {"e": "➖", "p": "Quanto é 50 − 18?", "a": ["32", "38", "22", "42"], "x": "32 + 18 = 50.", "c": "matematica"},
+  {"e": "✌️", "p": "Qual é o dobro de 15?", "a": ["30", "25", "45", "20"], "x": "Dobro é duas vezes.", "c": "matematica", "f": 1},
+  {"e": "🍕", "p": "Uma pizza tem 8 fatias. Se você come 3, quantas sobram?", "a": ["5", "4", "3", "Nenhuma, comi escondido"], "x": "8 − 3 = 5.", "c": "matematica", "f": 1},
+  {"e": "🔢", "p": "Qual número vem depois de 99?", "a": ["100", "98", "101", "1000"], "x": "Começam os três algarismos.", "c": "matematica", "f": 1}
 ];
 </script>
   <script>
@@ -334,30 +415,67 @@ function tocar(notas) {
   } catch (e) { /* sem som, o jogo continua */ }
 }
 
+// ---------- Apelidos sem palavrão ----------
+const RUINS = ["porra","caralh","buceta","boceta","foder","fodase","fudid","fodid","merda","punhet","viado","viadinho","arromb","cuzao","cuzinho","piroca","xereca","xoxota","vagabund","desgrac","babaca","otario","filhadaputa","filhodaputa","prostitut","penis","vagina","estupr","nazis","hitler"];
+const RUINS_EXATAS = ["cu","puta","puto","pqp","fdp","vsf","tnc","rola","pau","pica","bosta","corno","sexo","lixo","idiota"];
+const limpar = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function nomeProibido(nome) {
+  const t = limpar(nome).replace(/[013457@$]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" }[c]));
+  const palavras = t.split(/[^a-z]+/).filter(Boolean), junto = palavras.join("");
+  return RUINS.some((r) => junto.includes(r)) || RUINS_EXATAS.includes(junto) || palavras.some((p) => RUINS_EXATAS.includes(p));
+}
+
 // ---------- Recordes ----------
+function lerJSON(chave, padrao) {
+  try { return JSON.parse(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
+}
+function gravarJSON(chave, valor) {
+  try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) {}
+}
 function lerRecordes() {
-  try {
-    const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-    return Array.isArray(dados) ? dados : [];
-  } catch (e) { return memoria; }
+  const d = lerJSON(CHAVE, memoria);
+  return Array.isArray(d) ? d : [];
 }
-function gravarRecordes(lista) {
-  memoria = lista;
-  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) {}
+function gravarRecordes(lista) { memoria = lista; gravarJSON(CHAVE, lista); }
+// só a maior pontuação de cada apelido
+function melhores(lista) {
+  const vistos = new Set();
+  return [...lista].sort((a, b) => b.pontos - a.pontos).filter((r) => {
+    const k = limpar(r.nome).trim();
+    if (vistos.has(k) || nomeProibido(r.nome)) return false;
+    vistos.add(k);
+    return true;
+  });
 }
+function inicioDaSemana() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // segunda-feira
+  return d.getTime();
+}
+// as chaves do Firebase começam com a hora do envio
+function chaveDoTempo(ms) {
+  const letras = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+  let k = "";
+  for (let i = 0; i < 8; i++) { k = letras[ms % 64] + k; ms = Math.floor(ms / 64); }
+  return k;
+}
+let aba = "semana", pedido = 0;
 async function desenharRecordes() {
-  const ol = $("lista");
-  let lista = lerRecordes(), mundial = false;
-  if (RANKING_URL) {
-    ol.textContent = "Carregando...";
-    try { lista = await buscarRanking(); mundial = true; } catch (e) {}
-  }
-  $("titulo-recordes").textContent = mundial ? "🌎 Top 20 Malucos" : "Top 5 Malucos (neste aparelho)";
+  const ol = $("lista"), meu = ++pedido;
+  document.querySelectorAll("#abas .btn").forEach((b) => b.setAttribute("aria-pressed", b.dataset.aba === aba));
+  ol.textContent = "Carregando...";
+  let lista, online = false;
+  try { lista = await buscarRanking(aba); online = true; }
+  catch (e) { lista = lerRecordes().filter((r) => aba === "sempre" || (r.quando || 0) >= inicioDaSemana()); }
+  if (meu !== pedido) return;
+  lista = melhores(lista).slice(0, 20);
+  $("titulo-recordes").textContent = (aba === "semana" ? "Top da semana" : "Top de sempre") + (online ? "" : " (sem internet)");
   ol.textContent = "";
   if (!lista.length) {
     const li = document.createElement("li");
     li.className = "vazio";
-    li.textContent = "Nenhum recorde ainda. Seja o primeiro maluco!";
+    li.textContent = "Ninguém ainda. Seja o primeiro maluco!";
     ol.append(li);
   }
   lista.forEach((r, i) => {
@@ -368,19 +486,55 @@ async function desenharRecordes() {
     li.append(nome, pontos);
     ol.append(li);
   });
-  $("btn-limpar").hidden = mundial || !lista.length;
+  $("btn-limpar").hidden = online || !lerRecordes().length;
   $("btn-limpar").textContent = "🗑 Apagar recordes";
 }
 
+// ---------- Conquistas ----------
+const MEDALHAS = [
+  ["estreia", "🐣", "Estreia", "Termine sua primeira partida"],
+  ["seq10", "🔥", "Em chamas", "10 acertos seguidos"],
+  ["perfeito", "👑", "Perfeito", "Acerte as 10 de uma partida"],
+  ["raio", "⚡", "Raio", "Acerte em menos de 3 segundos"],
+  ["pontos2000", "💎", "Milionário maluco", "Faça 2000 pontos numa partida"],
+  ["raiz", "💪", "Sem ajudinha", "8 acertos ou mais sem usar ajudas"],
+  ["explorador", "🧭", "Explorador", "Jogue as 5 categorias"],
+  ["duelo", "⚔️", "Duelista", "Termine um desafio"],
+  ["crianca", "🧸", "Pequeno gênio", "7 acertos no modo criança"]
+];
+let medalhas = lerJSON("quiz.medalhas", []), novas = [];
+function ganhar(id) {
+  if (medalhas.includes(id)) return;
+  medalhas.push(id);
+  novas.push(MEDALHAS.find((m) => m[0] === id));
+  gravarJSON("quiz.medalhas", medalhas);
+}
+function desenharMedalhas() {
+  $("medalhas").textContent = "";
+  MEDALHAS.forEach(([id, emoji, nome, como]) => {
+    const tem = medalhas.includes(id), li = document.createElement("li"), b = document.createElement("b");
+    li.className = tem ? "" : "nao";
+    b.textContent = (tem ? emoji : "🔒") + " " + nome;
+    li.append(b, document.createElement("br"), como);
+    $("medalhas").append(li);
+  });
+}
+
 // ---------- Sorteio sem repetir ----------
-let vistas = [];
-function sortear() {
-  try { vistas = JSON.parse(localStorage.getItem("quiz.vistas")) || vistas; } catch (e) {}
-  let livres = PERGUNTAS.filter((q) => !vistas.includes(q.p));
-  if (livres.length < TOTAL) { vistas = []; livres = PERGUNTAS; }
-  const escolhidas = embaralhar(livres).slice(0, TOTAL);
+let vistas = lerJSON("quiz.vistas", []);
+function sortear(qtd, modo, cat) {
+  let banco = PERGUNTAS.filter((q) => cat === "tudo" || q.c === cat);
+  if (modo === "crianca") {
+    // fáceis da categoria primeiro; se forem poucas, completa com fáceis das outras
+    const faceis = banco.filter((q) => q.f);
+    banco = faceis.length >= qtd ? faceis : faceis.concat(embaralhar(PERGUNTAS.filter((q) => q.f && !faceis.includes(q))).slice(0, qtd - faceis.length));
+  }
+  const novasQ = embaralhar(banco.filter((q) => !vistas.includes(q.p)));
+  const velhas = embaralhar(banco.filter((q) => vistas.includes(q.p)));
+  if (novasQ.length < qtd) vistas = vistas.filter((p) => !banco.some((q) => q.p === p));
+  const escolhidas = novasQ.concat(velhas).slice(0, qtd);
   vistas = vistas.concat(escolhidas.map((q) => q.p));
-  try { localStorage.setItem("quiz.vistas", JSON.stringify(vistas)); } catch (e) {}
+  gravarJSON("quiz.vistas", vistas);
   return escolhidas;
 }
 
@@ -389,10 +543,13 @@ async function enviarRanking(registro) {
   const r = await fetch(RANKING_URL + "/ranking.json", { method: "POST", body: JSON.stringify(registro) });
   if (!r.ok) throw new Error(r.status);
 }
-async function buscarRanking() {
-  const r = await fetch(RANKING_URL + '/ranking.json?orderBy="pontos"&limitToLast=20', { cache: "no-store" });
+async function buscarRanking(periodo) {
+  const filtro = periodo === "semana"
+    ? `orderBy="$key"&startAt="${chaveDoTempo(inicioDaSemana())}"`
+    : 'orderBy="pontos"&limitToLast=500';
+  const r = await fetch(RANKING_URL + "/ranking.json?" + filtro, { cache: "no-store" });
   if (!r.ok) throw new Error(r.status);
-  return Object.values((await r.json()) || {}).sort((a, b) => b.pontos - a.pontos);
+  return Object.values((await r.json()) || {});
 }
 
 // ---------- Música (feita na hora, sem arquivo) ----------
@@ -425,22 +582,55 @@ document.addEventListener("pointerdown", ligarMusica);
 document.addEventListener("visibilitychange", () => (document.hidden ? pararMusica() : ligarMusica()));
 
 // ---------- Partida ----------
+let modo = "normal", categoria = "tudo";
+const EXPLICA = {
+  normal: "10 perguntas, 15 segundos. Vale ranking!",
+  crianca: "Perguntas fáceis e 30 segundos. Não vai para o ranking.",
+  desafio: "Dois jogadores, 5 perguntas para cada, um de cada vez."
+};
+function marcarEscolha() {
+  document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+  document.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === categoria));
+  $("explica-modo").textContent = EXPLICA[modo];
+  $("nomes").hidden = modo !== "desafio";
+}
+function novoJogador(nome) {
+  return { nome, pontos: 0, acertos: 0, sequencia: 0, melhor: 0, metade: true, pular: true };
+}
 function comecar() {
   clearInterval(relogio);
-  jogo = { perguntas: sortear(), i: 0, pontos: 0, acertos: 0, sequencia: 0, melhor: 0, aberta: false };
+  const nomes = modo === "desafio"
+    ? ["j1", "j2"].map((id, i) => { const n = $(id).value.trim(); return n && !nomeProibido(n) ? n : "Jogador " + (i + 1); })
+    : [""];
+  const todas = sortear(TOTAL + 2, modo, categoria); // 2 reservas para o "pular"
+  jogo = { modo, categoria, perguntas: todas.slice(0, TOTAL), reservas: todas.slice(TOTAL), i: 0,
+    jogadores: nomes.map(novoJogador), tempo: modo === "crianca" ? TEMPO * 2 : TEMPO, aberta: false };
   tocar([440, 660, 880]);
-  mostrar("jogo");
-  novaPergunta();
+  if (modo === "desafio") passarVez(); else { mostrar("jogo"); novaPergunta(); }
+}
+const atual = () => jogo.jogadores[jogo.i % jogo.jogadores.length];
+function passarVez() {
+  $("vez-titulo").textContent = `Vez de ${atual().nome}`;
+  mostrar("vez");
+}
+function placar() {
+  const j = atual();
+  $("pontos").textContent = j.pontos;
+  $("sequencia").textContent = j.sequencia;
 }
 function novaPergunta() {
-  const q = jogo.perguntas[jogo.i];
+  const q = jogo.perguntas[jogo.i], j = atual();
+  resetarSair();
   jogo.aberta = true;
-  $("numero").textContent = `${jogo.i + 1}/${TOTAL}`;
-  $("pontos").textContent = jogo.pontos;
-  $("sequencia").textContent = jogo.sequencia;
+  $("numero").textContent = `${jogo.i + 1}/${jogo.perguntas.length}`;
+  placar();
+  $("quem").hidden = jogo.modo !== "desafio";
+  $("quem").textContent = "Vez de " + j.nome;
   $("emoji").textContent = q.e;
   $("pergunta").textContent = q.p;
   $("retorno").hidden = true;
+  $("btn-metade").disabled = !j.metade;
+  $("btn-pular").disabled = !j.pular || !jogo.reservas.length;
 
   const caixa = $("alternativas");
   caixa.textContent = "";
@@ -459,13 +649,30 @@ function novaPergunta() {
   window.scrollTo(0, 0);
   iniciarRelogio();
 }
+function eliminarDuas() {
+  const j = atual();
+  if (!jogo.aberta || !j.metade) return;
+  j.metade = false;
+  $("btn-metade").disabled = true;
+  embaralhar([...document.querySelectorAll('.alternativa[data-certa="nao"]')]).slice(0, 2)
+    .forEach((b) => { b.classList.add("fora"); b.disabled = true; });
+  tocar([700, 500]);
+}
+function pular() {
+  const j = atual();
+  if (!jogo.aberta || !j.pular || !jogo.reservas.length) return;
+  j.pular = false;
+  jogo.perguntas[jogo.i] = jogo.reservas.shift();
+  tocar([500, 700]);
+  novaPergunta();
+}
 function iniciarRelogio() {
   clearInterval(relogio);
-  jogo.fim = Date.now() + TEMPO;
+  jogo.fim = Date.now() + jogo.tempo;
   let ultimo = 0;
   const atualizar = () => {
     const resta = Math.max(0, jogo.fim - Date.now()), seg = Math.ceil(resta / 1000);
-    $("barra").style.transform = `scaleX(${resta / TEMPO})`;
+    $("barra").style.transform = `scaleX(${resta / jogo.tempo})`;
     $("segundos").textContent = seg;
     document.querySelector(".tempo").classList.toggle("urgente", seg <= 5);
     if (seg <= 5 && seg !== ultimo && seg > 0) tocar([520]);
@@ -479,77 +686,116 @@ function responder(botao) {
   if (!jogo.aberta) return;
   jogo.aberta = false;
   clearInterval(relogio);
-  const resta = Math.max(0, jogo.fim - Date.now());
+  const j = atual(), resta = Math.max(0, jogo.fim - Date.now());
   const acertou = !!botao && botao.dataset.certa === "sim" && resta > 0;
 
   document.querySelectorAll(".alternativa").forEach((b) => {
     b.disabled = true;
     if (b.dataset.certa === "sim") b.classList.add("certa");
   });
+  $("btn-metade").disabled = true;
+  $("btn-pular").disabled = true;
 
   let titulo;
   if (acertou) {
-    jogo.acertos++; jogo.sequencia++;
-    jogo.melhor = Math.max(jogo.melhor, jogo.sequencia);
-    // 100 base + até 100 pela rapidez + bônus de sequência
-    const ganho = 100 + Math.round((resta / TEMPO) * 100) + Math.min(jogo.sequencia - 1, 5) * 20;
-    jogo.pontos += ganho;
+    j.acertos++; j.sequencia++;
+    j.melhor = Math.max(j.melhor, j.sequencia);
+    const ganho = 100 + Math.round((resta / jogo.tempo) * 100) + Math.min(j.sequencia - 1, 5) * 20;
+    j.pontos += ganho;
     titulo = embaralhar(["🎉 Mandou bem!", "🤩 Gênio maluco!", "🚀 Acertou em cheio!"])[0];
     flutuar("+" + ganho);
     confete(70);
     tocar([660, 880, 1100]);
+    if (jogo.modo !== "desafio" && jogo.tempo - resta < 3000) ganhar("raio");
   } else {
-    jogo.sequencia = 0;
+    j.sequencia = 0;
     if (botao) botao.classList.add("errada");
     titulo = botao && resta > 0 ? "🙈 Errou feio!" : "⏰ O tempo acabou!";
     flutuar(botao ? "💥" : "😴");
     tocar([220, 160]);
   }
+  // sequência vale entre partidas (não conta no desafio)
+  if (jogo.modo !== "desafio") {
+    const seguidos = acertou ? lerJSON("quiz.seguidos", 0) + 1 : 0;
+    gravarJSON("quiz.seguidos", seguidos);
+    if (seguidos >= 10) ganhar("seq10");
+  }
   if (navigator.vibrate) navigator.vibrate(acertou ? 50 : [100, 60, 100]);
   piscar(acertou ? "flash-certo" : "flash-errado");
 
-  $("pontos").textContent = jogo.pontos;
-  $("sequencia").textContent = jogo.sequencia;
+  placar();
   $("retorno-titulo").textContent = titulo;
   $("retorno-texto").textContent = jogo.perguntas[jogo.i].x;
-  $("btn-proxima").textContent = jogo.i === TOTAL - 1 ? "Ver resultado 🏁" : "Próxima ➜";
+  $("btn-proxima").textContent = jogo.i === jogo.perguntas.length - 1 ? "Ver resultado 🏁" : "Próxima ➜";
   $("retorno").hidden = false;
   $("retorno").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function proxima() {
-  if (jogo.aberta) return;
+  if (jogo.aberta || $("retorno").hidden) return;
+  $("retorno").hidden = true;
   jogo.i++;
-  if (jogo.i < TOTAL) novaPergunta(); else terminar();
+  if (jogo.i >= jogo.perguntas.length) terminar();
+  else if (jogo.modo === "desafio") passarVez();
+  else novaPergunta();
 }
 function terminar() {
-  const n = jogo.acertos;
-  const [emoji, titulo] = n === TOTAL ? ["👑", "REI DOS MALUCOS!"] : n >= 7 ? ["🏆", "Maluco brilhante!"]
-    : n >= 4 ? ["😜", "Maluco em treinamento"] : ["🥴", "O cérebro pediu férias"];
+  const [a, b] = jogo.jogadores;
+  let emoji, titulo, pontos = a.pontos, detalhes;
+  if (jogo.modo === "desafio") {
+    const vencedor = a.pontos >= b.pontos ? a : b;
+    [emoji, titulo] = a.pontos === b.pontos ? ["🤝", "Empate maluco!"] : ["🏆", `${vencedor.nome} venceu!`];
+    pontos = vencedor.pontos;
+    detalhes = `${a.nome}: ${a.pontos} (${a.acertos} acertos) · ${b.nome}: ${b.pontos} (${b.acertos} acertos)`;
+    ganhar("duelo");
+  } else {
+    const n = a.acertos;
+    [emoji, titulo] = n === TOTAL ? ["👑", "REI DOS MALUCOS!"] : n >= 7 ? ["🏆", "Maluco brilhante!"]
+      : n >= 4 ? ["😜", "Maluco em treinamento"] : ["🥴", "O cérebro pediu férias"];
+    detalhes = `Acertos: ${n} de ${TOTAL} · Melhor sequência: ${a.melhor}`;
+    ganhar("estreia");
+    if (n === TOTAL) ganhar("perfeito");
+    if (a.pontos >= 2000 && jogo.modo === "normal") ganhar("pontos2000");
+    if (n >= 8 && a.metade && a.pular) ganhar("raiz");
+    if (n >= 7 && jogo.modo === "crianca") ganhar("crianca");
+    if (jogo.categoria !== "tudo") {
+      const jogadas = new Set(lerJSON("quiz.categorias", [])).add(jogo.categoria);
+      gravarJSON("quiz.categorias", [...jogadas]);
+      if (jogadas.size >= 5) ganhar("explorador");
+    }
+  }
   $("res-emoji").textContent = emoji;
   $("res-titulo").textContent = titulo;
-  $("res-pontos").textContent = jogo.pontos;
-  $("res-detalhes").textContent = `Acertos: ${n} de ${TOTAL} · Melhor sequência: ${jogo.melhor}`;
-  const lista = lerRecordes();
-  $("form-recorde").hidden = !(jogo.pontos > 0 && (!!RANKING_URL || lista.length < 5 || jogo.pontos > lista[lista.length - 1].pontos));
+  $("res-pontos").textContent = pontos;
+  $("res-detalhes").textContent = detalhes;
+  $("novas-medalhas").hidden = !novas.length;
+  $("novas-medalhas").textContent = "Nova conquista: " + novas.map((m) => m[1] + " " + m[2]).join(", ");
+  novas = [];
+  $("form-recorde").hidden = !(jogo.modo === "normal" && pontos > 0);
+  $("nome").value = lerJSON("quiz.apelido", "");
+  $("nome").setCustomValidity("");
   jogo.salvo = false;
   mostrar("resultado");
-  if (n >= 7) confete(200);
+  if (jogo.modo === "desafio" || a.acertos >= 7) confete(200);
 }
 async function salvar(evento) {
   if (evento) evento.preventDefault();
   if (!jogo || jogo.salvo || $("form-recorde").hidden) return;
-  jogo.salvo = true;
-  const nome = $("nome").value.trim() || "Maluco anônimo";
-  const lista = lerRecordes();
-  lista.push({ nome, pontos: jogo.pontos });
-  lista.sort((a, b) => b.pontos - a.pontos);
-  gravarRecordes(lista.slice(0, 5));
-  $("form-recorde").hidden = true;
-  const noBotao = !!evento;
-  if (RANKING_URL) {
-    try { await enviarRanking({ nome, pontos: jogo.pontos }); } catch (e) {}
+  let nome = $("nome").value.trim() || "Maluco anônimo";
+  if (nomeProibido(nome)) {
+    if (evento) {
+      $("nome").value = "";
+      $("nome").placeholder = "Esse não pode! Escolha outro";
+      return;
+    }
+    nome = "Maluco anônimo";
   }
-  if (noBotao) { desenharRecordes(); mostrar("recordes"); }
+  jogo.salvo = true;
+  gravarJSON("quiz.apelido", nome === "Maluco anônimo" ? "" : nome);
+  const pontos = jogo.jogadores[0].pontos;
+  gravarRecordes([...lerRecordes(), { nome, pontos, quando: Date.now() }].sort((x, y) => y.pontos - x.pontos).slice(0, 30));
+  $("form-recorde").hidden = true;
+  try { await enviarRanking({ nome, pontos }); } catch (e) {}
+  if (evento) { desenharRecordes(); mostrar("recordes"); }
 }
 
 // ---------- Efeitos ----------
@@ -613,8 +859,20 @@ const verRecordes = () => { desenharRecordes(); mostrar("recordes"); };
 const salvarSePendente = () => {
   if (jogo && !jogo.salvo && !$("form-recorde").hidden) salvar();
 };
+const escolher = () => { marcarEscolha(); mostrar("escolha"); };
 
-$("btn-comecar").onclick = comecar;
+$("btn-comecar").onclick = escolher;
+$("btn-jogar").onclick = comecar;
+$("btn-escolha-voltar").onclick = () => mostrar("inicio");
+document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => { modo = b.dataset.modo; marcarEscolha(); }));
+document.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { categoria = b.dataset.cat; marcarEscolha(); }));
+document.querySelectorAll("[data-aba]").forEach((b) => (b.onclick = () => { aba = b.dataset.aba; desenharRecordes(); }));
+$("btn-pronto").onclick = () => { mostrar("jogo"); novaPergunta(); };
+$("btn-desistir").onclick = () => mostrar("inicio");
+$("btn-metade").onclick = eliminarDuas;
+$("btn-pular").onclick = pular;
+$("btn-conquistas").onclick = () => { desenharMedalhas(); mostrar("conquistas"); };
+$("btn-conquistas-voltar").onclick = () => mostrar("inicio");
 $("btn-recordes").onclick = verRecordes;
 $("btn-som").onclick = () => {
   somLigado = !somLigado;
