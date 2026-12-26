@@ -115,12 +115,22 @@ input { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14
 #medalhas li.nao { opacity: .5; }
 #novas-medalhas { font-weight: bold; color: var(--amarelo); }
 
-#avatares { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-#avatares button { font-size: 1.6rem; width: 46px; height: 46px; border: 3px solid transparent; border-radius: 12px; background: #eee; }
+#avatares, .avatares { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+#avatares button, .avatares button { font-size: 1.6rem; width: 46px; height: 46px; border: 3px solid transparent; border-radius: 12px; background: #eee; }
 #avatares button[aria-pressed="true"] { border-color: #6d28d9; background: var(--amarelo); }
 body[data-tema="natal"] { --fundo1: #0b4d2c; --fundo2: #a3142a; --escuro: #3a0a12; }
 body[data-tema="oceano"] { --fundo1: #062a5e; --fundo2: #0b7285; --escuro: #06234d; }
 body[data-tema="noite"] { --fundo1: #0b0b16; --fundo2: #2b2b45; --escuro: #14142b; }
+
+.avatares { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.avatares button { font-size: 1.6rem; width: 46px; height: 46px; border: 3px solid transparent; border-radius: 12px; background: #eee; }
+.avatares button[aria-pressed="true"] { border-color: #6d28d9; background: var(--amarelo); }
+select { width: 100%; padding: 14px; border: 3px solid #6d28d9; border-radius: 14px; font: inherit; font-size: 1.1rem; color: var(--escuro); background: #fff; }
+.lista-sala { width: 100%; list-style: none; display: grid; gap: 8px; }
+.lista-sala li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 16px; background: rgba(0,0,0,.3); text-align: left; overflow-wrap: anywhere; }
+.alt-sala { width: 100%; display: grid; gap: 10px; }
+.emoji-sala { font-size: 3.5rem; line-height: 1; }
+.alt-sala .marcada { outline: 5px solid var(--amarelo); }
 </style>
 </head>
 <body>
@@ -134,6 +144,7 @@ body[data-tema="noite"] { --fundo1: #0b0b16; --fundo2: #2b2b45; --escuro: #14142
       <h1><small>QUIZ DOS</small>MALUCOS</h1>
       <p class="sub">Perguntas, desafios e medalhas.<br>Seu cérebro aguenta?</p>
       <button class="btn principal" id="btn-comecar">▶ COMEÇAR</button>
+      <button class="btn" id="btn-online">🌐 Jogar online</button>
       <button class="btn" id="btn-recordes">🏆 Ranking</button>
       <button class="btn" id="btn-conquistas">🎖️ Conquistas</button>
       <button class="btn" id="btn-sugerir">💡 Sugerir pergunta</button>
@@ -197,6 +208,69 @@ body[data-tema="noite"] { --fundo1: #0b0b16; --fundo2: #2b2b45; --escuro: #14142
       <p id="s-aviso" aria-live="polite"></p>
       <button class="btn principal" id="btn-enviar-sug">📤 Enviar sugestão</button>
       <button class="btn pequeno" id="btn-sug-voltar">⬅ Voltar</button>
+    </section>
+
+    <section class="tela" id="tela-online">
+      <h2>🌐 Jogar online</h2>
+      <div class="avatares" id="o-avatares"></div>
+      <input id="o-nome" maxlength="10" placeholder="Seu apelido (não use nome real)" autocomplete="off">
+      <p id="o-aviso" aria-live="polite"></p>
+      <button class="btn principal" id="o-criar">➕ Criar sala</button>
+      <h3>Salas públicas</h3>
+      <ul class="lista-sala" id="publicas"></ul>
+      <h3>🔒 Entrar em sala privada</h3>
+      <input id="e-nome" maxlength="20" placeholder="Nome da sala" autocomplete="off" autocapitalize="off">
+      <input id="e-senha" maxlength="20" placeholder="Senha da sala" autocomplete="off" autocapitalize="off">
+      <p id="e-aviso" aria-live="polite"></p>
+      <button class="btn" id="o-privada">Entrar</button>
+      <button class="btn pequeno" id="o-voltar">⬅ Voltar</button>
+    </section>
+
+    <section class="tela" id="tela-criar">
+      <h2>➕ Criar sala</h2>
+      <input id="c-nome" maxlength="20" placeholder="Nome da sala" autocomplete="off">
+      <select id="c-tipo">
+        <option value="privada">🔒 Privada (com senha)</option>
+        <option value="publica">🌎 Pública (qualquer um entra)</option>
+      </select>
+      <input id="c-senha" maxlength="20" placeholder="Invente uma senha só para o jogo" autocomplete="off" autocapitalize="off">
+      <select id="c-cat">
+        <option value="tudo">🎲 Tudo</option><option value="animais">🐾 Animais</option><option value="brasil">🇧🇷 Brasil</option>
+        <option value="futebol">⚽ Futebol</option><option value="charadas">🧩 Charadas</option><option value="matematica">🔢 Matemática</option>
+        <option value="filmes">🎬 Filmes</option><option value="comidas">🍕 Comidas</option><option value="corpo">🧠 Corpo</option>
+      </select>
+      <p id="c-aviso" aria-live="polite"></p>
+      <button class="btn principal" id="c-ok">Criar</button>
+      <button class="btn pequeno" id="c-voltar">⬅ Voltar</button>
+    </section>
+
+    <section class="tela" id="tela-lobby">
+      <h2 id="l-nome"></h2>
+      <ul class="lista-sala" id="l-jogadores"></ul>
+      <p id="l-estado" aria-live="polite"></p>
+      <p id="l-aviso" aria-live="polite"></p>
+      <button class="btn" id="l-convidar">📤 Convidar amigos</button>
+      <button class="btn principal" id="l-comecar">▶ Começar</button>
+      <button class="btn pequeno" id="l-sair">✕ Sair da sala</button>
+    </section>
+
+    <section class="tela" id="tela-partida">
+      <p><b id="o-numero"></b> · ⏱ <b id="o-segundos"></b></p>
+      <div class="emoji-sala" id="o-emoji"></div>
+      <h2 id="o-pergunta"></h2>
+      <div class="alt-sala" id="o-alternativas"></div>
+      <p id="o-retorno" aria-live="polite"></p>
+      <ul class="lista-sala" id="o-placar"></ul>
+      <p id="o-status"></p>
+      <button class="btn pequeno" id="o-sair">✕ Sair da partida</button>
+    </section>
+
+    <section class="tela" id="tela-podio">
+      <h2>🏆 Pódio</h2>
+      <ul class="lista-sala" id="p-lista"></ul>
+      <p id="p-estado" aria-live="polite"></p>
+      <button class="btn principal" id="p-novamente">🔁 Jogar de novo</button>
+      <button class="btn pequeno" id="p-sair">✕ Sair da sala</button>
     </section>
 
     <!-- Tela de jogo -->
@@ -935,14 +1009,15 @@ function animar() {
 // ---------- Avatar, tema, convite e sugestões ----------
 const AVATARES = ["🤪", "🐸", "🦄", "🐙", "🦊", "🐼", "🚀", "👑"];
 let avatar = lerJSON("quiz.avatar", "🤪");
-function desenharAvatares() {
-  $("avatares").textContent = "";
+function desenharAvatares() { desenharAvataresEm("avatares"); }
+function desenharAvataresEm(onde) {
+  $(onde).textContent = "";
   AVATARES.forEach((a) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = a;
     b.setAttribute("aria-pressed", a === avatar);
-    b.onclick = () => { avatar = a; gravarJSON("quiz.avatar", a); desenharAvatares(); };
-    $("avatares").append(b);
+    b.onclick = () => { avatar = a; gravarJSON("quiz.avatar", a); desenharAvataresEm(onde); };
+    $(onde).append(b);
   });
 }
 const TEMAS = [["roxo", "Roxo"], ["natal", "Natal 🎄"], ["oceano", "Oceano 🌊"], ["noite", "Noite 🌙"]];
@@ -1038,6 +1113,278 @@ $("btn-limpar").onclick = () => {
   const b = $("btn-limpar");
   if (b.textContent.includes("certeza")) { gravarRecordes([]); desenharRecordes(); }
   else b.textContent = "⚠️ Tem certeza? Toque de novo";
+};
+
+// ---------- Sala online ----------
+const SALA_DUR = 15000, SALA_PAUSA = 4000, SALA_SLOT = SALA_DUR + SALA_PAUSA, SALA_MAX = 8;
+const eu = lerJSON("quiz.id", "") || Math.random().toString(36).slice(2, 10);
+gravarJSON("quiz.id", eu);
+let sala = null, listaLigada, folga = 0; // folga = diferença para o relógio do servidor
+const agora = () => Date.now() + folga;
+const AGORA_SERVIDOR = { ".sv": "timestamp" };
+
+async function banco(caminho, metodo = "GET", corpo) {
+  const r = await fetch(`${RANKING_URL}/${caminho}.json`, { method: metodo, cache: "no-store", body: corpo && JSON.stringify(corpo) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const erroOnline = (e) => (/40[13]/.test(e.message) ? "O modo online ainda não foi ligado." : "Sem internet. Tente de novo.");
+const seguro = (n) => (nomeProibido(n) ? "🤪 Maluco" : String(n));
+const avisar = (id, texto) => ($(id).textContent = texto);
+function item(lista, esquerda, direita, aoTocar) {
+  const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+  a.textContent = esquerda; b.textContent = direita; li.append(a, b);
+  if (aoTocar) { li.tabIndex = 0; li.onclick = aoTocar; }
+  $(lista).append(li);
+}
+function meuNome() {
+  const n = $("o-nome").value.trim().slice(0, 10);
+  if (!n || nomeProibido(n)) { avisar("o-aviso", n ? "Esse apelido não pode!" : "Escreva seu apelido primeiro."); $("o-nome").focus(); return null; }
+  gravarJSON("quiz.apelido", n);
+  return avatar + " " + n;
+}
+// sala privada: o endereço nasce do nome + senha, então só entra quem sabe os dois
+async function chavePrivada(nome, senha) {
+  const texto = limpar(nome).trim() + "\n" + senha.trim().toLowerCase();
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return "s" + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function abrirOnline() {
+  sairDaSala();
+  $("o-nome").value = $("o-nome").value || lerJSON("quiz.apelido", "");
+  desenharAvataresEm("o-avatares");
+  avisar("o-aviso", ""); avisar("e-aviso", "");
+  mostrar("online");
+  listarPublicas();
+}
+async function listarPublicas() {
+  clearTimeout(listaLigada);
+  try {
+    // acerta o relógio antes de ver quais salas estão abertas
+    const todas = (await banco("publicas")) || {};
+    const maisNova = Math.max(0, ...Object.values(todas).map((s) => s.vivo));
+    const referencia = Math.max(agora(), maisNova);
+    $("publicas").textContent = "";
+    Object.entries(todas).filter(([, s]) => referencia - s.vivo < 30000 && !nomeProibido(s.nome)).slice(0, 15)
+      .forEach(([chave, s]) => item("publicas", "🌎 " + s.nome, "Entrar ➜", () => entrar(chave, "o-aviso")));
+    if (!$("publicas").children.length) item("publicas", "Nenhuma sala aberta agora. Crie a sua!", "");
+  } catch (e) { avisar("o-aviso", erroOnline(e)); }
+  if ($("tela-online").classList.contains("ativa")) listaLigada = setTimeout(listarPublicas, 4000);
+}
+
+async function criarSala() {
+  const jogador = meuNome();
+  if (!jogador) { mostrar("online"); return; }
+  const nome = $("c-nome").value.trim(), senha = $("c-senha").value.trim(), publica = $("c-tipo").value === "publica";
+  if (!nome || nomeProibido(nome)) return avisar("c-aviso", nome ? "Esse nome não pode!" : "Dê um nome para a sala.");
+  if (!publica && senha.length < 3) return avisar("c-aviso", "A senha precisa de pelo menos 3 letras ou números.");
+  avisar("c-aviso", "Criando...");
+  try {
+    const chave = publica ? "p" + Math.random().toString(36).slice(2, 12) : await chavePrivada(nome, senha);
+    const antiga = await banco("salas/" + chave);
+    if (antiga && Object.values(antiga.jogadores || {}).some((j) => agora() - j.vivo < 30000))
+      return avisar("c-aviso", "Já existe uma sala assim. Mude o nome ou a senha.");
+    const info = { nome, cat: $("c-cat").value, estado: "espera", dono: eu };
+    await banco(`salas/${chave}/info`, "PUT", info);
+    abrirSala(chave, info, jogador, publica ? "" : senha);
+  } catch (e) { avisar("c-aviso", erroOnline(e)); }
+}
+async function entrar(chave, aviso) {
+  const jogador = meuNome();
+  if (!jogador) { mostrar("online"); return; }
+  try {
+    const s = await banco("salas/" + chave);
+    if (!s || !s.info) return avisar(aviso, "Sala ou senha errada.");
+    // acerta o relógio antes de conferir a sala
+    const r = await banco(`salas/${chave}/jogadores/${eu}`, "PUT", { nome: jogador, pontos: 0, feitas: 0, rodada: 0, vivo: AGORA_SERVIDOR });
+    folga = r.vivo - Date.now();
+    const outros = Object.entries(s.jogadores || {}).filter(([id, j]) => id !== eu && agora() - j.vivo < 30000);
+    let motivo = "";
+    if (!outros.some(([id]) => id === s.info.dono) && s.info.dono !== eu) motivo = "O dono já saiu dessa sala.";
+    else if (s.info.inicio && agora() < s.info.inicio + TOTAL * SALA_SLOT) motivo = "A partida já começou. Espere acabar e tente de novo.";
+    else if (outros.length >= SALA_MAX) motivo = "Sala cheia!";
+    if (motivo) { banco(`salas/${chave}/jogadores/${eu}/vivo`, "PUT", 0).catch(() => {}); return avisar(aviso, motivo); }
+    abrirSala(chave, s.info, jogador, "");
+  } catch (e) { avisar(aviso, erroOnline(e)); }
+}
+function abrirSala(chave, info, jogador, senha) {
+  clearTimeout(listaLigada);
+  // ignora a partida que já tinha acabado antes de eu entrar
+  sala = { chave, info, jogador, senha, pontos: 0, feitas: 0, rodada: info.inicio || 0, ignorar: info.inicio || 0, jogadores: {}, pergunta: -1, fase: "espera" };
+  $("l-nome").textContent = (chave[0] === "p" ? "🌎 " : "🔒 ") + seguro(info.nome);
+  $("l-convidar").hidden = !senha;
+  avisar("l-aviso", "");
+  desenharLobby();
+  mostrar("lobby");
+  sala.relogio = setInterval(andar, 200);
+  sincronizar();
+}
+async function sincronizar() {
+  const s = sala;
+  if (!s) return;
+  clearTimeout(s.proximo);
+  try {
+    const antes = Date.now();
+    const r = await banco(`salas/${s.chave}/jogadores/${eu}`, "PUT", { nome: s.jogador, pontos: s.pontos, feitas: s.feitas, rodada: s.rodada, vivo: AGORA_SERVIDOR });
+    folga = r.vivo - (antes + Date.now()) / 2;
+    const dados = await banco("salas/" + s.chave);
+    if (sala !== s) return;
+    s.info = dados.info; s.jogadores = dados.jogadores || {};
+    if (s.chave[0] === "p" && s.info.dono === eu && !s.info.inicio)
+      await banco("publicas/" + s.chave, "PUT", { nome: s.info.nome, vivo: AGORA_SERVIDOR });
+    if (s.info.inicio && s.info.inicio !== s.ignorar && s.info.inicio !== s.rodada) novaRodada(s);
+    if (s.fase === "espera") desenharLobby();
+    if (s.fase === "podio") desenharPodio();
+    if (s.fase === "jogo") desenharPlacar();
+  } catch (e) { if (sala === s) avisar(s.fase === "espera" ? "l-aviso" : "o-status", erroOnline(e)); }
+  if (sala === s) { clearTimeout(s.proximo); s.proximo = setTimeout(sincronizar, 1500); }
+}
+const vivos = () => Object.entries(sala.jogadores).filter(([, j]) => agora() - j.vivo < 30000);
+const donoSaiu = () => sala.info.dono !== eu && !(agora() - (sala.jogadores[sala.info.dono] || {}).vivo < 60000);
+function desenharLobby() {
+  $("l-jogadores").textContent = "";
+  const lista = vivos();
+  lista.forEach(([id, j]) => item("l-jogadores", seguro(j.nome), id === sala.info.dono ? "👑 Dono" : "✅ Pronto"));
+  const souDono = sala.info.dono === eu;
+  $("l-comecar").hidden = !souDono;
+  $("l-comecar").disabled = lista.length < 2;
+  avisar("l-estado", souDono ? (lista.length < 2 ? "Esperando mais um maluco..." : "Pode começar!")
+    : Object.keys(sala.jogadores).length && donoSaiu() ? "O dono saiu. Volte e escolha outra sala." : "Esperando o dono começar...");
+}
+async function comecarRodada() {
+  const s = sala;
+  if (!s || s.info.dono !== eu) return;
+  const info = { ...s.info, estado: "jogando", inicio: Math.round(agora() + 4000), semente: Math.floor(Math.random() * 1e9) };
+  try {
+    await banco(`salas/${s.chave}/info`, "PUT", info);
+    if (s.chave[0] === "p") banco("publicas/" + s.chave, "DELETE").catch(() => {});
+    s.info = info;
+    novaRodada(s);
+  } catch (e) { avisar("l-aviso", erroOnline(e)); }
+}
+function novaRodada(s) {
+  let semente = s.info.semente;
+  const sorte = () => (semente = (Math.imul(semente, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const misturar = (l) => l.map((x) => [sorte(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  s.perguntas = misturar(PERGUNTAS.filter((q) => s.info.cat === "tudo" || q.c === s.info.cat)).slice(0, TOTAL)
+    .map((q) => ({ ...q, ordem: misturar(q.a) }));
+  Object.assign(s, { rodada: s.info.inicio, pontos: 0, feitas: 0, sequencia: 0, pergunta: -1, fase: "jogo", revelada: -1 });
+  avisar("o-status", "");
+  $("o-placar").textContent = "";
+  mostrar("partida");
+  andar();
+}
+// todos calculam a pergunta atual pela hora do início, por isso andam juntos
+function andar() {
+  const s = sala;
+  if (!s || s.fase !== "jogo") return;
+  const t = agora() - s.info.inicio;
+  if (t < 0) {
+    avisar("o-numero", "Prepare-se!");
+    avisar("o-segundos", Math.ceil(-t / 1000));
+    avisar("o-pergunta", "Começa já já... 🤪");
+    avisar("o-emoji", "⏳");
+    $("o-alternativas").textContent = ""; avisar("o-retorno", "");
+    return;
+  }
+  const n = Math.floor(t / SALA_SLOT), dentro = t % SALA_SLOT;
+  if (n >= s.perguntas.length) { s.fase = "podio"; desenharPodio(); mostrar("podio"); confete(200); tocar([523, 659, 784, 1047]); sincronizar(); return; }
+  const q = s.perguntas[n];
+  if (s.pergunta !== n) {
+    s.pergunta = n; s.respondeu = false;
+    avisar("o-numero", `${n + 1}/${s.perguntas.length}`);
+    avisar("o-emoji", q.e); avisar("o-pergunta", q.p); avisar("o-retorno", "");
+    $("o-alternativas").textContent = "";
+    q.ordem.forEach((texto, i) => {
+      const b = document.createElement("button"), letra = document.createElement("i"), span = document.createElement("span");
+      b.className = "btn alternativa";
+      b.dataset.certa = texto === q.a[0] ? "sim" : "nao";
+      letra.textContent = "ABCD"[i]; span.textContent = texto; b.append(letra, span);
+      b.onclick = () => responderSala(b);
+      $("o-alternativas").append(b);
+    });
+    window.scrollTo(0, 0);
+  }
+  const resta = Math.max(0, SALA_DUR - dentro);
+  avisar("o-segundos", Math.ceil(resta / 1000));
+  if (resta === 0 && s.revelada !== n) {
+    s.revelada = n;
+    if (!s.respondeu) { s.sequencia = 0; s.feitas = n + 1; }
+    document.querySelectorAll("#o-alternativas button").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.certa === "sim") b.classList.add("certa");
+      else if (b.classList.contains("marcada")) b.classList.add("errada");
+    });
+    const marcada = document.querySelector("#o-alternativas .marcada");
+    const acertou = marcada && marcada.dataset.certa === "sim";
+    avisar("o-retorno", (acertou ? "🎉 Acertou! " : marcada ? "🙈 Errou! " : "⏰ Sem resposta! ") + q.x);
+    tocar(acertou ? [660, 880, 1100] : [220, 160]);
+    piscar(acertou ? "flash-certo" : "flash-errado");
+  }
+}
+function responderSala(botao) {
+  const s = sala;
+  if (!s || s.fase !== "jogo" || s.respondeu) return;
+  const t = agora() - s.info.inicio, resta = SALA_DUR - (t % SALA_SLOT);
+  if (resta <= 0) return;
+  s.respondeu = true; s.feitas = s.pergunta + 1;
+  botao.classList.add("marcada");
+  document.querySelectorAll("#o-alternativas button").forEach((b) => (b.disabled = true));
+  if (botao.dataset.certa === "sim") {
+    s.sequencia++;
+    s.pontos += 100 + Math.round((resta / SALA_DUR) * 100) + Math.min(s.sequencia - 1, 5) * 20;
+  } else s.sequencia = 0;
+  avisar("o-retorno", "✋ Resposta marcada! Esperando o tempo acabar...");
+  tocar([700]);
+  sincronizar();
+}
+const daRodada = () => Object.entries(sala.jogadores).filter(([, j]) => j.rodada === sala.rodada).sort((a, b) => b[1].pontos - a[1].pontos);
+function desenharPlacar() {
+  $("o-placar").textContent = "";
+  // os pontos só aparecem depois que o tempo acaba, para não entregar a resposta
+  const t = agora() - sala.info.inicio, revelado = t >= 0 && t % SALA_SLOT >= SALA_DUR;
+  daRodada().forEach(([, j]) => item("o-placar", seguro(j.nome), revelado ? j.pontos : j.feitas > sala.pergunta ? "✋" : "🤔"));
+}
+function desenharPodio() {
+  $("p-lista").textContent = "";
+  daRodada().forEach(([, j], i) => item("p-lista", (["🥇", "🥈", "🥉"][i] || i + 1 + "º") + " " + seguro(j.nome), j.pontos));
+  const souDono = sala.info.dono === eu;
+  $("p-novamente").hidden = !souDono;
+  avisar("p-estado", souDono ? "" : donoSaiu() ? "O dono saiu da sala." : "Esperando o dono jogar de novo...");
+}
+function sairDaSala() {
+  const s = sala;
+  if (!s) return;
+  sala = null;
+  clearInterval(s.relogio); clearTimeout(s.proximo);
+  banco(`salas/${s.chave}/jogadores/${eu}/vivo`, "PUT", 0).catch(() => {});
+  if (s.chave[0] === "p" && s.info.dono === eu && !s.info.inicio) banco("publicas/" + s.chave, "PUT", { nome: s.info.nome, vivo: 0 }).catch(() => {});
+}
+
+$("btn-online").onclick = abrirOnline;
+$("o-voltar").onclick = () => { clearTimeout(listaLigada); mostrar("inicio"); };
+$("o-criar").onclick = () => {
+  if (!meuNome()) return;
+  clearTimeout(listaLigada); avisar("c-aviso", ""); mostrar("criar");
+};
+$("o-privada").onclick = async () => {
+  const nome = $("e-nome").value.trim(), senha = $("e-senha").value.trim();
+  if (!nome || !senha) return avisar("e-aviso", "Escreva o nome e a senha da sala.");
+  avisar("e-aviso", "Procurando...");
+  try { await entrar(await chavePrivada(nome, senha), "e-aviso"); } catch (e) { avisar("e-aviso", erroOnline(e)); }
+};
+$("c-tipo").onchange = () => ($("c-senha").hidden = $("c-tipo").value === "publica");
+$("c-ok").onclick = criarSala;
+$("c-voltar").onclick = abrirOnline;
+$("l-comecar").onclick = comecarRodada;
+$("p-novamente").onclick = comecarRodada;
+$("l-sair").onclick = abrirOnline;
+$("p-sair").onclick = abrirOnline;
+$("o-sair").onclick = abrirOnline;
+$("l-convidar").onclick = async () => {
+  if (!sala) return;
+  avisar("l-aviso", await compartilhar(`Entre na minha sala no Quiz dos Malucos 🤪\nSala: ${sala.info.nome}\nSenha: ${sala.senha}\n${SITE}`));
 };
 </script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
